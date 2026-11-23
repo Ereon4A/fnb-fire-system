@@ -16,16 +16,21 @@ public class SimpleFPSController : MonoBehaviour
     [SerializeField] float impulseDamping = 4f;
 
     public float SpeedMultiplier { get; set; } = 1f;
+    /// Нахил камери по Z (перекат) і зміщення по висоті — керує PlayerFire
+    public float CameraRoll { get; set; }
+    public float CameraHeightOffset { get; set; }
 
     CharacterController cc;
     float pitch;
     float verticalVelocity;
     Vector3 impulse;
+    Vector3 cameraBasePos;
 
     void Awake()
     {
         cc = GetComponent<CharacterController>();
         if (!cameraRoot && Camera.main) cameraRoot = Camera.main.transform;
+        if (cameraRoot) cameraBasePos = cameraRoot.localPosition;
     }
 
     void OnEnable()
@@ -63,7 +68,11 @@ public class SimpleFPSController : MonoBehaviour
             Vector2 look = mouse.delta.ReadValue() * mouseSensitivity;
             transform.Rotate(0f, look.x, 0f);
             pitch = Mathf.Clamp(pitch - look.y, -85f, 85f);
-            if (cameraRoot) cameraRoot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
+        }
+        if (cameraRoot)
+        {
+            cameraRoot.localRotation = Quaternion.Euler(pitch, 0f, CameraRoll);
+            cameraRoot.localPosition = cameraBasePos + Vector3.up * CameraHeightOffset;
         }
 
         // Рух
@@ -80,7 +89,7 @@ public class SimpleFPSController : MonoBehaviour
         if (cc.isGrounded)
         {
             if (verticalVelocity < 0f) verticalVelocity = -2f;
-            if (kb.spaceKey.wasPressedThisFrame) verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
+            if (kb.spaceKey.wasPressedThisFrame && SpeedMultiplier > 0f) verticalVelocity = Mathf.Sqrt(jumpHeight * -2f * gravity);
         }
         verticalVelocity += gravity * Time.deltaTime;
 

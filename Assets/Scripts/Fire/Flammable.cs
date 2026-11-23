@@ -87,6 +87,13 @@ public class Flammable : MonoBehaviour
         Temperature = Mathf.Max(FireSystem.AmbientTemperature, Temperature - material.waterCooling * amount);
     }
 
+    /// Охолодити без намокання (перекат, вогнегасник)
+    public void Cool(float degrees)
+    {
+        if (State == FireState.Charred || degrees <= 0f) return;
+        Temperature = Mathf.Max(FireSystem.AmbientTemperature, Temperature - degrees);
+    }
+
     public void Ignite()
     {
         if (!material.CanBurn || State == FireState.Charred || IsBurning) return;

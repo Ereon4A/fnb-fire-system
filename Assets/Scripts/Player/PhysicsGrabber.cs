@@ -64,7 +64,7 @@ public class PhysicsGrabber : MonoBehaviour
         rb.interpolation = RigidbodyInterpolation.Interpolate;
     }
 
-    void Drop()
+    public void Drop()
     {
         if (!Held) return;
         Held.useGravity = oldGravity;

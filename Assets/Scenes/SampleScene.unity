@@ -440,6 +440,8 @@ GameObject:
   - component: {fileID: 649971751}
   - component: {fileID: 649971750}
   - component: {fileID: 649971749}
+  - component: {fileID: 649971756}
+  - component: {fileID: 649971755}
   m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
@@ -580,6 +582,40 @@ Transform:
   - {fileID: 330585546}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &649971755
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 649971748}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 61c8a5f0616c1a043a51b8f7fe0a9900, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerFire
+  burningSpeedMultiplier: 1.4
+  maxBurnTime: 10
+  rollCooling: 300
+  rollCameraDrop: 0.9
+  rollAngle: 35
+  rollFrequency: 1.5
+  flamesOffset: {x: 0, y: -0.7, z: 0.7}
+  flamesRate: 60
+--- !u!114 &649971756
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 649971748}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c211aff557936da4fbbf6b926d2d5f90, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Flammable
+  material: {fileID: 11400000, guid: 4289947b44ae3f1429fb5288f9873315, type: 2}
+  startBurning: 0
 --- !u!1 &682763597
 GameObject:
   m_ObjectHideFlags: 0

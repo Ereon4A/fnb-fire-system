@@ -149,6 +149,13 @@ public class FireSystem : MonoBehaviour
             if (rb && !rb.isKinematic && pushed.Add(rb))
                 rb.AddExplosionForce(m.explosionForce, pos, m.explosionRadius, 0.5f, ForceMode.Impulse);
 
+            if (c is CharacterController && c.TryGetComponent(out SimpleFPSController player))
+            {
+                Vector3 dir = c.bounds.center - pos;
+                dir.y = 0f;
+                player.AddImpulse(dir.normalized * m.explosionForce * 0.6f * falloff + Vector3.up * 5f * falloff);
+            }
+
             if (byCollider.TryGetValue(c, out var f) && f != sourceObj && touched.Add(f))
                 f.AddHeat(m.explosionHeat * falloff);
         }
