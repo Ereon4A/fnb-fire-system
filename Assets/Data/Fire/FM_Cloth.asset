@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 03a981d1fcaf1964e9eb624aa1e7b8a4, type: 3}
   m_Name: FM_Cloth
   m_EditorClassIdentifier: Assembly-CSharp::FireMaterial
-  ignitionTemperature: 300
+  ignitionTemperature: 200
   maxTemperature: 800
-  heatAbsorption: 1
+  heatAbsorption: 2
   coolingFactor: 0.05
-  fuel: 10
-  heatOutput: 150
+  fuel: 6
+  heatOutput: 120
   spreadRadius: 1.5
   selfHeating: 80
   maxWetness: 1

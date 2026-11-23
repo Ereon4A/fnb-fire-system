@@ -131,7 +131,8 @@ GameObject:
   - component: {fileID: 330585545}
   - component: {fileID: 330585544}
   - component: {fileID: 330585547}
-  m_Layer: 0
+  - component: {fileID: 330585548}
+  m_Layer: 6
   m_Name: Main Camera
   m_TagString: MainCamera
   m_Icon: {fileID: 0}
@@ -256,6 +257,27 @@ MonoBehaviour:
     m_VarianceClampScale: 0.9
     m_ContrastAdaptiveSharpening: 0
   m_Version: 2
+--- !u!114 &330585548
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5873f414adf74724b870824c51307839, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WaterHose
+  waterPrefab: {fileID: 0}
+  muzzleOffset: {x: 0.25, y: -0.25, z: 0.6}
+  particlesPerSecond: 150
+  waterPerParticle: 0.03
+  pushForce: 0.06
+  recoil: 3
+  hitMask:
+    serializedVersion: 2
+    m_Bits: 63
 --- !u!1 &410087039
 GameObject:
   m_ObjectHideFlags: 0
@@ -397,7 +419,7 @@ GameObject:
   - component: {fileID: 649971751}
   - component: {fileID: 649971750}
   - component: {fileID: 649971749}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Player
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -574,6 +596,7 @@ MonoBehaviour:
   smokeVfx: {fileID: 6988656301540439493, guid: 0b584e8d6675b494989c7698c95ad42c, type: 3}
   steamVfx: {fileID: 5178186152151914718, guid: 1eb76092b85c51d4890d2fbc2dd6340d, type: 3}
   explosionVfx: {fileID: 6930606083263367984, guid: 232710850a48f9d48bcf2dd125296a75, type: 3}
+  waterVfx: {fileID: 2334077048756000263, guid: 540c092f71fc3324fa192fc6e3519def, type: 3}
 --- !u!4 &682763599
 Transform:
   m_ObjectHideFlags: 0

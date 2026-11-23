@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 /// Тимчасовий інструмент для тестування в greybox:
-/// ЛКМ — підпалити об'єкт у центрі екрана, ПКМ (утримувати) — лити воду.
+/// F — підпалити об'єкт у центрі екрана, ПКМ (утримувати) — дебажна вода без частинок.
 public class DebugFireTool : MonoBehaviour
 {
     [SerializeField] Camera cam;
@@ -15,7 +15,8 @@ public class DebugFireTool : MonoBehaviour
     void Update()
     {
         var mouse = Mouse.current;
-        if (mouse == null) return;
+        var kb = Keyboard.current;
+        if (mouse == null || kb == null) return;
         if (!cam) cam = Camera.main;
 
         target = null;
@@ -24,7 +25,7 @@ public class DebugFireTool : MonoBehaviour
         if (!FireSystem.TryGet(hit.collider, out var f)) return;
         target = f;
 
-        if (mouse.leftButton.wasPressedThisFrame) f.Ignite();
+        if (kb.fKey.wasPressedThisFrame) f.Ignite();
         if (mouse.rightButton.isPressed) f.ApplyWater(waterPerSecond * Time.deltaTime);
     }
 

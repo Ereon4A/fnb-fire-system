@@ -27,6 +27,7 @@ public class FireSystem : MonoBehaviour
     public ParticleSystem smokeVfx;
     public ParticleSystem steamVfx;
     public GameObject explosionVfx;
+    public ParticleSystem waterVfx;
 
     public static FireSystem Instance { get; private set; }
     public static IReadOnlyList<Flammable> All => all;

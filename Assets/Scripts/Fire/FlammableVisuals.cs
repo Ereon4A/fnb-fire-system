@@ -11,8 +11,8 @@ public class FlammableVisuals : MonoBehaviour
     [SerializeField] ParticleSystem fire;
     [SerializeField] ParticleSystem smoke;
     [SerializeField] ParticleSystem steam;
-    [SerializeField] float fireRate = 30f;
-    [SerializeField] float smokeRate = 8f;
+    [SerializeField] float fireRate = 70f;
+    [SerializeField] float smokeRate = 10f;
     [SerializeField] float steamRate = 25f;
     [Tooltip("Скільки секунд димить після згасання")]
     [SerializeField] float smokeAfterFire = 4f;
@@ -82,16 +82,23 @@ public class FlammableVisuals : MonoBehaviour
 
         var shape = ps.shape;
         var mf = GetComponent<MeshFilter>();
-        if (mf && mf.sharedMesh)
+        var mr = GetComponent<MeshRenderer>();
+        ps.transform.localPosition = Vector3.zero;
+
+        if (mr && mf && mf.sharedMesh && mf.sharedMesh.isReadable)
         {
+            // Частинки народжуються на поверхні меша, а не всередині (де їх не видно)
+            shape.shapeType = ParticleSystemShapeType.MeshRenderer;
+            shape.meshRenderer = mr;
+            shape.normalOffset = 0.05f;
+        }
+        else if (mf && mf.sharedMesh)
+        {
+            // Імпортована модель без Read/Write — запасний варіант: коробка по bounds
             var b = mf.sharedMesh.bounds;
             ps.transform.localPosition = b.center;
             shape.shapeType = ParticleSystemShapeType.Box;
             shape.scale = b.size;
-        }
-        else
-        {
-            ps.transform.localPosition = Vector3.zero;
         }
 
         var main = ps.main;

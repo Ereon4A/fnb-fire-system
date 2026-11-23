@@ -14,10 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::FireMaterial
   ignitionTemperature: 300
   maxTemperature: 800
-  heatAbsorption: 2
+  heatAbsorption: 1
   coolingFactor: 0.05
   fuel: 15
-  heatOutput: 120
+  heatOutput: 150
   spreadRadius: 1.5
   selfHeating: 80
   maxWetness: 1
