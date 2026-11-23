@@ -28,6 +28,16 @@ public class FireSystem : MonoBehaviour
     public ParticleSystem steamVfx;
     public GameObject explosionVfx;
     public ParticleSystem waterVfx;
+    public ParticleSystem foamVfx;
+
+    [Header("Audio (необов'язково)")]
+    public AudioClip explosionClip;
+    public AudioClip fireLoopClip;
+    public AudioClip hoseLoopClip;
+    public AudioClip foamLoopClip;
+
+    /// Позиція і радіус вибуху — для трясіння камери та інших реакцій
+    public static event System.Action<Vector3, float> ExplosionHappened;
 
     public static FireSystem Instance { get; private set; }
     public static IReadOnlyList<Flammable> All => all;
@@ -44,6 +54,7 @@ public class FireSystem : MonoBehaviour
         BurningCount = 0;
         mask = ~0;
         Instance = null;
+        ExplosionHappened = null;
     }
 
     void Awake()
@@ -135,6 +146,9 @@ public class FireSystem : MonoBehaviour
     {
         if (Instance && Instance.explosionVfx)
             Instantiate(Instance.explosionVfx, pos, Quaternion.identity);
+        if (Instance && Instance.explosionClip)
+            AudioSource.PlayClipAtPoint(Instance.explosionClip, pos, 1f);
+        ExplosionHappened?.Invoke(pos, m.explosionRadius);
 
         int n = Physics.OverlapSphereNonAlloc(pos, m.explosionRadius, hits, ~0, QueryTriggerInteraction.Ignore);
 

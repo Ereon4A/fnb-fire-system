@@ -21,6 +21,7 @@ public class WaterHose : MonoBehaviour
 
     SimpleFPSController controller;
     ParticleSystem stream;
+    AudioSource loop;
 
     void Start()
     {
@@ -46,6 +47,21 @@ public class WaterHose : MonoBehaviour
         ws.pushForce = pushForce;
         ws.ignoreRoot = controller ? controller.transform : transform.root;
 
+        if (FireSystem.Instance && FireSystem.Instance.hoseLoopClip)
+        {
+            loop = stream.gameObject.AddComponent<AudioSource>();
+            loop.clip = FireSystem.Instance.hoseLoopClip;
+            loop.loop = true;
+            loop.playOnAwake = false;
+            loop.volume = 0.6f;
+        }
+
+        SetRate(0f);
+    }
+
+    void OnDisable()
+    {
+        IsSpraying = false;
         SetRate(0f);
     }
 
@@ -64,6 +80,11 @@ public class WaterHose : MonoBehaviour
 
     void SetRate(float rate)
     {
+        if (loop)
+        {
+            if (rate > 0f && !loop.isPlaying) loop.Play();
+            else if (rate <= 0f && loop.isPlaying) loop.Stop();
+        }
         if (!stream) return;
         var em = stream.emission;
         em.rateOverTime = rate;

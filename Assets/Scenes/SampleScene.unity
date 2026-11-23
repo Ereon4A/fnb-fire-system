@@ -133,6 +133,8 @@ GameObject:
   - component: {fileID: 330585547}
   - component: {fileID: 330585548}
   - component: {fileID: 330585549}
+  - component: {fileID: 330585551}
+  - component: {fileID: 330585550}
   m_Layer: 6
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -297,6 +299,42 @@ MonoBehaviour:
   followSpeed: 12
   throwImpulse: 12
   grabMask:
+    serializedVersion: 2
+    m_Bits: 63
+--- !u!114 &330585550
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ff283887d7ae9c443a95f14d39a6efb4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ToolSwitcher
+  hose: {fileID: 0}
+  extinguisher: {fileID: 0}
+--- !u!114 &330585551
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 330585543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 05fd04dc29f508b409abbe58fc0d26a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FireExtinguisher
+  foamPrefab: {fileID: 0}
+  muzzleOffset: {x: 0.25, y: -0.3, z: 0.6}
+  particlesPerSecond: 120
+  foamPerParticle: 0.04
+  pushForce: 0.02
+  capacity: 6
+  rechargePerSecond: 0.4
+  hitMask:
     serializedVersion: 2
     m_Bits: 63
 --- !u!1 &410087039
@@ -484,6 +522,7 @@ MonoBehaviour:
   gravity: -20
   mouseSensitivity: 0.1
   impulseDamping: 4
+  maxShakeAngle: 6
 --- !u!143 &649971751
 CharacterController:
   m_ObjectHideFlags: 0
@@ -654,6 +693,11 @@ MonoBehaviour:
   steamVfx: {fileID: 5178186152151914718, guid: 1eb76092b85c51d4890d2fbc2dd6340d, type: 3}
   explosionVfx: {fileID: 6930606083263367984, guid: 232710850a48f9d48bcf2dd125296a75, type: 3}
   waterVfx: {fileID: 2334077048756000263, guid: 540c092f71fc3324fa192fc6e3519def, type: 3}
+  foamVfx: {fileID: 6167947719691964319, guid: 79030e0db21278a478bde080d07ee880, type: 3}
+  explosionClip: {fileID: 0}
+  fireLoopClip: {fileID: 0}
+  hoseLoopClip: {fileID: 0}
+  foamLoopClip: {fileID: 0}
 --- !u!4 &682763599
 Transform:
   m_ObjectHideFlags: 0

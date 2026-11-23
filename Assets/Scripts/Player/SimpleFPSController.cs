@@ -14,6 +14,8 @@ public class SimpleFPSController : MonoBehaviour
     [SerializeField] float gravity = -20f;
     [SerializeField] float mouseSensitivity = 0.1f;
     [SerializeField] float impulseDamping = 4f;
+    [Tooltip("Максимальний кут трясіння камери від вибуху")]
+    [SerializeField] float maxShakeAngle = 6f;
 
     public float SpeedMultiplier { get; set; } = 1f;
     /// Нахил камери по Z (перекат) і зміщення по висоті — керує PlayerFire
@@ -25,6 +27,7 @@ public class SimpleFPSController : MonoBehaviour
     float verticalVelocity;
     Vector3 impulse;
     Vector3 cameraBasePos;
+    float trauma;
 
     void Awake()
     {
@@ -37,6 +40,15 @@ public class SimpleFPSController : MonoBehaviour
     {
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+        FireSystem.ExplosionHappened += OnExplosion;
+    }
+
+    void OnDisable() => FireSystem.ExplosionHappened -= OnExplosion;
+
+    void OnExplosion(Vector3 pos, float radius)
+    {
+        float d = Vector3.Distance(transform.position, pos);
+        trauma = Mathf.Clamp01(trauma + Mathf.Clamp01(1f - d / (radius * 3f)));
     }
 
     public void AddImpulse(Vector3 force)
@@ -69,9 +81,18 @@ public class SimpleFPSController : MonoBehaviour
             transform.Rotate(0f, look.x, 0f);
             pitch = Mathf.Clamp(pitch - look.y, -85f, 85f);
         }
+        // Трясіння: квадрат trauma — слабкі вибухи ледь відчутні, близькі — сильно
+        trauma = Mathf.Max(0f, trauma - Time.deltaTime * 1.5f);
+        float shake = trauma * trauma * maxShakeAngle;
+        float t = Time.time * 25f;
+        Vector3 shakeEuler = new Vector3(
+            (Mathf.PerlinNoise(t, 0f) - 0.5f) * 2f,
+            (Mathf.PerlinNoise(0f, t) - 0.5f) * 2f,
+            (Mathf.PerlinNoise(t, t) - 0.5f) * 2f) * shake;
+
         if (cameraRoot)
         {
-            cameraRoot.localRotation = Quaternion.Euler(pitch, 0f, CameraRoll);
+            cameraRoot.localRotation = Quaternion.Euler(pitch + shakeEuler.x, shakeEuler.y, CameraRoll + shakeEuler.z);
             cameraRoot.localPosition = cameraBasePos + Vector3.up * CameraHeightOffset;
         }
 

@@ -28,6 +28,7 @@ public class FlammableVisuals : MonoBehaviour
     float sizeScale = 1f;
     float smokeUntil;
     bool ready;
+    AudioSource fireAudio;
 
     void Awake()
     {
@@ -58,6 +59,19 @@ public class FlammableVisuals : MonoBehaviour
         // Більший об'єкт — більше частинок
         sizeScale = Mathf.Max(1f, flammable.WorldBounds.size.magnitude / 1.7f);
 
+        if (fs && fs.fireLoopClip)
+        {
+            fireAudio = gameObject.AddComponent<AudioSource>();
+            fireAudio.clip = fs.fireLoopClip;
+            fireAudio.loop = true;
+            fireAudio.playOnAwake = false;
+            fireAudio.spatialBlend = 1f;
+            fireAudio.minDistance = 1.5f;
+            fireAudio.maxDistance = 20f;
+            fireAudio.rolloffMode = AudioRolloffMode.Linear;
+            fireAudio.volume = 0f;
+        }
+
         SetRate(fire, 0f);
         SetRate(smoke, 0f);
         SetRate(steam, 0f);
@@ -81,9 +95,17 @@ public class FlammableVisuals : MonoBehaviour
         ps.transform.localScale = Vector3.one;
 
         var shape = ps.shape;
-        var mf = GetComponent<MeshFilter>();
-        var mr = GetComponent<MeshRenderer>();
         ps.transform.localPosition = Vector3.zero;
+
+        // Найбільший MeshRenderer серед дочірніх — моделі з паків часто мають меш не на корені
+        MeshRenderer mr = null;
+        float best = -1f;
+        foreach (var r in GetComponentsInChildren<MeshRenderer>())
+        {
+            float v = r.bounds.size.x * r.bounds.size.y * r.bounds.size.z;
+            if (v > best) { best = v; mr = r; }
+        }
+        var mf = mr ? mr.GetComponent<MeshFilter>() : null;
 
         if (mr && mf && mf.sharedMesh && mf.sharedMesh.isReadable)
         {
@@ -92,13 +114,14 @@ public class FlammableVisuals : MonoBehaviour
             shape.meshRenderer = mr;
             shape.normalOffset = 0.05f;
         }
-        else if (mf && mf.sharedMesh)
+        else
         {
-            // Імпортована модель без Read/Write — запасний варіант: коробка по bounds
-            var b = mf.sharedMesh.bounds;
-            ps.transform.localPosition = b.center;
+            // Меш без Read/Write — запасний варіант: коробка по bounds об'єкта
+            var wb = flammable.WorldBounds;
+            ps.transform.localPosition = transform.InverseTransformPoint(wb.center);
+            var s = transform.InverseTransformVector(wb.size);
             shape.shapeType = ParticleSystemShapeType.Box;
-            shape.scale = b.size;
+            shape.scale = new Vector3(Mathf.Abs(s.x), Mathf.Abs(s.y), Mathf.Abs(s.z));
         }
 
         var main = ps.main;
@@ -121,6 +144,18 @@ public class FlammableVisuals : MonoBehaviour
         SetRate(smoke, smokeTarget);
 
         SetRate(steam, flammable.IsSteaming ? steamRate * sizeScale : 0f);
+
+        if (fireAudio)
+        {
+            float target = burning ? 0.3f + 0.7f * intensity : 0f;
+            fireAudio.volume = Mathf.MoveTowards(fireAudio.volume, target, Time.deltaTime * 2f);
+            if (fireAudio.volume > 0f && !fireAudio.isPlaying)
+            {
+                fireAudio.time = Random.Range(0f, fireAudio.clip.length); // різні об'єкти не звучать в унісон
+                fireAudio.Play();
+            }
+            else if (fireAudio.volume <= 0f && fireAudio.isPlaying) fireAudio.Stop();
+        }
 
         float c = flammable.CharAmount;
         if (Mathf.Abs(c - lastChar) > 0.01f)

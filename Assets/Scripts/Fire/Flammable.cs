@@ -87,7 +87,16 @@ public class Flammable : MonoBehaviour
         Temperature = Mathf.Max(FireSystem.AmbientTemperature, Temperature - material.waterCooling * amount);
     }
 
-    /// Охолодити без намокання (перекат, вогнегасник)
+    /// Піна вогнегасника: сильно охолоджує і вкриває плівкою (не дає зайнятися знову).
+    /// На відміну від води, на олії НЕ дає спалаху — тому для олії потрібен саме вогнегасник.
+    public void ApplyFoam(float amount)
+    {
+        if (State == FireState.Charred || amount <= 0f) return;
+        Temperature = Mathf.Max(FireSystem.AmbientTemperature, Temperature - material.waterCooling * 2f * amount);
+        Wetness = Mathf.Min(material.maxWetness, Wetness + amount * 0.5f);
+    }
+
+    /// Охолодити без намокання (перекат)
     public void Cool(float degrees)
     {
         if (State == FireState.Charred || degrees <= 0f) return;

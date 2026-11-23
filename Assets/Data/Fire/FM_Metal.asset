@@ -20,8 +20,8 @@ MonoBehaviour:
   heatOutput: 150
   spreadRadius: 1.5
   selfHeating: 80
-  maxWetness: 1
-  dryingRate: 0.05
+  maxWetness: 0.3
+  dryingRate: 0.3
   waterCooling: 250
   waterCausesFlare: 0
   explosive: 0

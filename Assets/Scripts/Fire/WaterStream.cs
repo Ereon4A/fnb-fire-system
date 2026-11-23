@@ -6,6 +6,8 @@ using UnityEngine;
 [RequireComponent(typeof(ParticleSystem))]
 public class WaterStream : MonoBehaviour
 {
+    public enum StreamType { Water, Foam }
+    public StreamType type = StreamType.Water;
     public float waterPerParticle = 0.03f;
     public float pushForce = 0.06f;
     [Tooltip("Ігнорувати колізії з цим об'єктом і дочірніми (гравець)")]
@@ -27,7 +29,10 @@ public class WaterStream : MonoBehaviour
             var col = e.colliderComponent as Collider;
 
             if (col && FireSystem.TryGet(col, out var f))
-                f.ApplyWater(waterPerParticle);
+            {
+                if (type == StreamType.Water) f.ApplyWater(waterPerParticle);
+                else f.ApplyFoam(waterPerParticle);
+            }
 
             var rb = col ? col.attachedRigidbody : other.GetComponent<Rigidbody>();
             if (rb && !rb.isKinematic)

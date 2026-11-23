@@ -4,7 +4,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 
 /// Tools → Fire → Create VFX Prefabs
-/// Генерує префаби частинок (вогонь, дим, пара, вибух, вода) на URP Particles/Unlit
+/// Генерує префаби частинок (вогонь, дим, пара, вибух, вода, піна) на URP Particles/Unlit
 /// і одразу прописує їх у FireSystem на відкритій сцені.
 public static class FireVfxBuilder
 {
@@ -26,6 +26,7 @@ public static class FireVfxBuilder
         var steam = Save(BuildSmoke(alpha, "VFX_Steam", new Color(0.95f, 0.95f, 1f, 0.45f), 0.8f, 1.4f, 0.25f, 0.5f), "VFX_Steam");
         var explosion = Save(BuildExplosion(additive, alpha), "VFX_Explosion");
         var water = Save(BuildWater(alpha), "VFX_Water");
+        var foam = Save(BuildFoam(alpha), "VFX_Foam");
 
         var fs = Object.FindAnyObjectByType<FireSystem>();
         if (fs)
@@ -36,6 +37,7 @@ public static class FireVfxBuilder
             fs.steamVfx = steam.GetComponent<ParticleSystem>();
             fs.explosionVfx = explosion;
             fs.waterVfx = water.GetComponent<ParticleSystem>();
+            fs.foamVfx = foam.GetComponent<ParticleSystem>();
             EditorUtility.SetDirty(fs);
             EditorSceneManager.MarkSceneDirty(fs.gameObject.scene);
         }
@@ -288,6 +290,52 @@ public static class FireVfxBuilder
         r.velocityScale = 0.04f;
         r.lengthScale = 1.5f;
         r.sortingFudge = 5f;
+        return go;
+    }
+
+    static GameObject BuildFoam(Material mat)
+    {
+        var ps = NewSystem("VFX_Foam", mat, out var go);
+        var main = ps.main;
+        main.loop = true;
+        main.playOnAwake = true;
+        main.startLifetime = new ParticleSystem.MinMaxCurve(0.6f, 0.9f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(7f, 9f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.2f, 0.35f);
+        main.startColor = new Color(0.95f, 0.97f, 1f, 0.75f);
+        main.gravityModifier = 0.15f;
+        main.maxParticles = 600;
+
+        var em = ps.emission;
+        em.rateOverTime = 0f;
+
+        var shape = ps.shape;
+        shape.shapeType = ParticleSystemShapeType.Cone; // ширший конус — хмара, а не струмінь
+        shape.angle = 10f;
+        shape.radius = 0.05f;
+
+        var col = ps.collision;
+        col.enabled = true;
+        col.type = ParticleSystemCollisionType.World;
+        col.mode = ParticleSystemCollisionMode.Collision3D;
+        col.quality = ParticleSystemCollisionQuality.High;
+        col.dampen = 0.8f;
+        col.bounce = 0.05f;
+        col.lifetimeLoss = 0.6f;
+        col.sendCollisionMessages = true;
+
+        var c = ps.colorOverLifetime;
+        c.enabled = true;
+        c.color = new ParticleSystem.MinMaxGradient(Grad(
+            (0f, new Color(1f, 1f, 1f, 1f)),
+            (0.7f, new Color(1f, 1f, 1f, 0.7f)),
+            (1f, new Color(1f, 1f, 1f, 0f))));
+
+        var size = ps.sizeOverLifetime;
+        size.enabled = true;
+        size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.5f, 1f, 2.5f));
+
+        go.GetComponent<ParticleSystemRenderer>().sortingFudge = 5f;
         return go;
     }
 
