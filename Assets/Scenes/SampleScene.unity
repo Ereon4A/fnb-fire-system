@@ -2545,7 +2545,7 @@ MonoBehaviour:
   waterPrefab: {fileID: 0}
   muzzleOffset: {x: 0.17, y: -0.16, z: 0.72}
   particlesPerSecond: 150
-  waterPerParticle: 0.03
+  waterPerParticle: 0.02
   pushForce: 0.06
   recoil: 3
   hitMask:
@@ -2602,7 +2602,7 @@ MonoBehaviour:
   particlesPerSecond: 120
   foamPerParticle: 0.04
   pushForce: 0.02
-  capacity: 6
+  capacity: 4
   rechargePerSecond: 0.4
   hitMask:
     serializedVersion: 2
@@ -5536,6 +5536,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FireSystem
   tickRate: 10
+  heatTransferScale: 0.8
+  burnDurationScale: 3
   flammableMask:
     serializedVersion: 2
     m_Bits: 4294967295

@@ -25,6 +25,7 @@ public class FireExtinguisher : MonoBehaviour
 
     ParticleSystem stream;
     AudioSource loop;
+    bool empty;
 
     void Awake() => Charge = capacity;
 
@@ -75,7 +76,11 @@ public class FireExtinguisher : MonoBehaviour
     {
         var mouse = Mouse.current;
         bool wants = mouse != null && mouse.leftButton.isPressed && Cursor.lockState == CursorLockMode.Locked;
-        IsSpraying = wants && Charge > 0f;
+
+        // Порожній — мовчить, доки не набереться 30% і гравець не відпустить кнопку
+        if (Charge <= 0f) empty = true;
+        if (empty && !wants && Charge >= capacity * 0.3f) empty = false;
+        IsSpraying = wants && !empty;
 
         if (IsSpraying) Charge = Mathf.Max(0f, Charge - Time.deltaTime);
         else Charge = Mathf.Min(capacity, Charge + rechargePerSecond * Time.deltaTime);
@@ -106,5 +111,15 @@ public class FireExtinguisher : MonoBehaviour
         GUI.color = Charge01 > 0.25f ? new Color(0.9f, 0.95f, 1f, 0.9f) : new Color(1f, 0.35f, 0.2f, 0.9f);
         GUI.DrawTexture(new Rect(r.x, r.y, r.width * Charge01, r.height), Texture2D.whiteTexture);
         GUI.color = Color.white;
+        if (empty)
+        {
+            var style = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = Mathf.RoundToInt(Screen.height * 0.02f),
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.LowerCenter
+            };
+            GUI.Label(new Rect(0, r.y - Screen.height * 0.04f, Screen.width, Screen.height * 0.035f), "ПОРОЖНІЙ", style);
+        }
     }
 }

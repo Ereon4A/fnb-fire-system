@@ -131,17 +131,19 @@ public class Flammable : MonoBehaviour
         if (Wetness > 0f)
         {
             if (heat > 0.01f) steamUntil = Time.time + 0.3f;
-            Wetness = Mathf.Max(0f, Wetness - material.dryingRate * dt - heat * 0.002f);
+            Wetness = Mathf.Max(0f, Wetness - material.dryingRate * dt - heat * 0.0007f);
             heat = 0f;
+            // Випаровувальне охолодження: мокрий предмет швидко остигає до кімнатної
+            Temperature -= (Temperature - FireSystem.AmbientTemperature) * Mathf.Clamp01(1.5f * dt);
         }
 
-        Temperature += heat * material.heatAbsorption;
+        Temperature = Mathf.Min(material.maxTemperature, Temperature + heat * material.heatAbsorption);
         if (Temperature > PeakTemperature) PeakTemperature = Temperature;
 
         if (IsBurning)
         {
             Temperature = Mathf.Min(material.maxTemperature, Temperature + material.selfHeating * dt);
-            FuelLeft -= dt * (0.5f + Intensity);
+            FuelLeft -= dt * (0.5f + Intensity) / FireSystem.BurnDurationScale;
         }
         else
         {

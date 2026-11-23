@@ -12,6 +12,14 @@ public class FireSystem : MonoBehaviour
     public const float AmbientTemperature = 20f;
 
     [SerializeField] float tickRate = 10f;
+
+    [Header("Темп пожежі")]
+    [Tooltip("Множник передачі тепла між об'єктами. Менше — вогонь розходиться повільніше")]
+    [Range(0.1f, 2f)] public float heatTransferScale = 0.55f;
+    [Tooltip("Множник тривалості горіння. Більше — об'єкти горять довше")]
+    [Range(0.5f, 6f)] public float burnDurationScale = 3f;
+
+    public static float BurnDurationScale => Instance ? Instance.burnDurationScale : 1f;
     [Tooltip("Шари з горючими об'єктами (рекомендовано окремий шар Flammable + Player)")]
     [SerializeField] LayerMask flammableMask = ~0;
 
@@ -114,7 +122,7 @@ public class FireSystem : MonoBehaviour
             var f = all[i];
             if (!f.IsBurning) continue;
             burning++;
-            EmitHeat(f.WorldBounds, f.material.spreadRadius, f.material.heatOutput * f.Intensity * dt, f);
+            EmitHeat(f.WorldBounds, f.material.spreadRadius, f.material.heatOutput * f.Intensity * dt * heatTransferScale, f);
         }
         BurningCount = burning;
 

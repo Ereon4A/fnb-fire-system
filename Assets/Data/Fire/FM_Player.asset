@@ -12,12 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 03a981d1fcaf1964e9eb624aa1e7b8a4, type: 3}
   m_Name: FM_Player
   m_EditorClassIdentifier: Assembly-CSharp::FireMaterial
-  ignitionTemperature: 150
+  ignitionTemperature: 250
   maxTemperature: 400
   heatAbsorption: 0.6
   coolingFactor: 0.15
   fuel: 1000
-  heatOutput: 60
+  heatOutput: 20
   spreadRadius: 1
   selfHeating: 40
   maxWetness: 1
