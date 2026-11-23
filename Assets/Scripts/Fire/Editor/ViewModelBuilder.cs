@@ -130,7 +130,7 @@ public static class ViewModelBuilder
 
         // Рукав шланга — від хвоста брандспойта вниз за кадр
         var tailStart = HoseMuzzle + new Vector3(0f, 0f, -0.33f);
-        Tube("HoseLine", g, tailStart, tailStart + new Vector3(0.12f, -0.45f, -0.05f), 0.028f, HoseColor);
+        // Рукав від першої особи не малюємо: він виглядав як обрізана труба. Справжній рукав (HoseRope) видно, коли дивишся вниз.
 
         Arm("Arm_R", g, new Vector3(0.34f, -0.55f, 0.12f), gripBack);
         Arm("Arm_L", g, new Vector3(-0.18f, -0.55f, 0.28f), gripFront);

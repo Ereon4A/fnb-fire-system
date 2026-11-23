@@ -4,6 +4,7 @@ using UnityEngine;
 /// головна камера не рендерить шар PlayerBody.
 /// Анімацію ходьби/бігу веде швидкість CharacterController, а коли гравець горить —
 /// на тілі з'являється вогонь (у дзеркалі видно, що ти палаєш).
+[DefaultExecutionOrder(-50)]
 public class PlayerBody : MonoBehaviour
 {
     [SerializeField] float fireRate = 50f;
@@ -22,6 +23,9 @@ public class PlayerBody : MonoBehaviour
     Flammable flammable;
     ParticleSystem fire;
     ToolSwitcher switcher;
+
+    /// Хвіст брандспойта в руці — сюди під'єднується рукав від гідранта
+    public Transform HoseTail { get; private set; }
     float speed;
 
     void Awake()
@@ -31,6 +35,12 @@ public class PlayerBody : MonoBehaviour
         flammable = GetComponentInParent<Flammable>();
         var player = GetComponentInParent<SimpleFPSController>();
         if (player) switcher = player.GetComponentInChildren<ToolSwitcher>();
+        if (hoseProp)
+        {
+            HoseTail = new GameObject("HoseTail").transform;
+            HoseTail.SetParent(hoseProp.transform, false);
+            HoseTail.localPosition = new Vector3(0f, 0f, -0.08f);
+        }
     }
 
     void Start()
@@ -57,13 +67,13 @@ public class PlayerBody : MonoBehaviour
         if (hoseProp) hoseProp.SetActive(tool == 0);
         if (extinguisherProp) extinguisherProp.SetActive(tool == 1);
 
-        // Позиція — від кисті (рухається з анімацією), напрямок — завжди вперед
-        var active = tool == 0 ? hoseProp : extinguisherProp;
-        if (!active) return;
+        // Обидва інструменти позиціонуємо завжди — рукав тримається за хвіст брандспойта навіть коли він схований
         Vector3 fwd = transform.forward;
         var rot = Quaternion.LookRotation(fwd, Vector3.up) * Quaternion.Euler(propPitch, 0f, 0f);
         Vector3 anchor = hand ? hand.position : transform.position + Vector3.up * 1.0f + transform.right * 0.25f;
-        active.transform.SetPositionAndRotation(anchor + rot * propOffset, rot);
+        Vector3 p = anchor + rot * propOffset;
+        if (hoseProp) hoseProp.transform.SetPositionAndRotation(p, rot);
+        if (extinguisherProp) extinguisherProp.transform.SetPositionAndRotation(p, rot);
     }
 
     Bounds BodyBounds()

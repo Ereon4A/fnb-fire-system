@@ -17,6 +17,8 @@ public class PhysicsGrabber : MonoBehaviour
 
     public Rigidbody Held { get; private set; }
 
+    string prompt;
+
     bool oldGravity;
     RigidbodyInterpolation oldInterpolation;
 
@@ -28,6 +30,8 @@ public class PhysicsGrabber : MonoBehaviour
         if (kb == null) return;
 
         if (Held && !Held.gameObject.activeInHierarchy) { Held = null; return; } // вибухнув у руках
+
+        UpdatePrompt();
 
         if (kb.eKey.wasPressedThisFrame)
         {
@@ -49,10 +53,36 @@ public class PhysicsGrabber : MonoBehaviour
         Held.angularVelocity = Vector3.Lerp(Held.angularVelocity, Vector3.zero, 0.2f);
     }
 
+    void UpdatePrompt()
+    {
+        prompt = null;
+        if (Held) { prompt = "E — покласти    Q — кинути"; return; }
+        if (!Physics.Raycast(transform.position, transform.forward, out var hit, reach, grabMask, QueryTriggerInteraction.Ignore)) return;
+        var rb = hit.rigidbody;
+        if (rb && !rb.isKinematic && rb.mass <= maxMass) { prompt = "E — взяти"; return; }
+        var stove = hit.collider.GetComponentInParent<StoveBurner>();
+        if (stove) prompt = stove.isOn ? "E — вимкнути плиту" : "E — увімкнути плиту";
+    }
+
+    void OnGUI()
+    {
+        if (string.IsNullOrEmpty(prompt)) return;
+        var style = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = Mathf.RoundToInt(Screen.height * 0.022f),
+            alignment = TextAnchor.UpperCenter
+        };
+        GUI.Label(new Rect(0, Screen.height * 0.54f, Screen.width, 40), prompt, style);
+    }
+
     void TryGrab()
     {
         if (!Physics.Raycast(transform.position, transform.forward, out var hit, reach, grabMask, QueryTriggerInteraction.Ignore))
             return;
+
+        // Спершу — взаємодія з плитою (кинетичні об'єкти не підбираються)
+        var stove = hit.collider.GetComponentInParent<StoveBurner>();
+        if (stove && (!hit.rigidbody || hit.rigidbody.isKinematic)) { stove.Toggle(); return; }
 
         var rb = hit.rigidbody;
         if (!rb || rb.isKinematic || rb.mass > maxMass) return;

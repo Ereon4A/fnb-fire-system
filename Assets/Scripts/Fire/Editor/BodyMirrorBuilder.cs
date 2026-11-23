@@ -124,8 +124,6 @@ public static class BodyMirrorBuilder
             // Задній кінець — у кисті, наконечник — вперед
             m.localPosition += new Vector3(-b.center.x, -b.center.y, -b.min.z - 0.08f);
         }
-        // Рукав шланга звисає з тилу
-        Tube(root.transform, new Vector3(0, 0, -0.08f), new Vector3(0.05f, -0.9f, -0.2f), 0.025f, new Color(0.9f, 0.85f, 0.7f));
         Finish(root, layer);
         return root;
     }
