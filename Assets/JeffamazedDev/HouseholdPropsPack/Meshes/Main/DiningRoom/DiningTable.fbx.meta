@@ -1,7 +1,14 @@
 fileFormatVersion: 2
 guid: 503e6498d37fd0b22bc4f3652258b738
+AssetOrigin:
+  serializedVersion: 1
+  productId: 390864
+  packageName: 3D Low-Poly | Modular Household Starter Pack
+  packageVersion: 1.0.9
+  assetPath: Assets/JeffamazedDev/HouseholdPropsPack/Meshes/Main/DiningRoom/DiningTable.fbx
+  uploadId: 1011962
 ModelImporter:
-  serializedVersion: 24200
+  serializedVersion: 24501
   internalIDToNameTable: []
   externalObjects:
   - first:
@@ -14,6 +21,7 @@ ModelImporter:
     materialName: 0
     materialSearch: 1
     materialLocation: 1
+    searchTexturesGlobally: 1
   animations:
     legacyGenerateAnimations: 4
     bakeSimulation: 0
@@ -35,7 +43,7 @@ ModelImporter:
     extraExposedTransformPaths: []
     extraUserProperties: []
     clipAnimations: []
-    isReadable: 0
+    isReadable: 1
   meshes:
     lODScreenPercentages: []
     globalScale: 1
@@ -64,6 +72,8 @@ ModelImporter:
     generateMeshLods: 0
     meshLodGenerationFlags: 0
     maximumMeshLod: -1
+    importUVs: -1
+    importVertexColors: 1
     meshOptimizationFlags: -1
     indexFormat: 0
     secondaryUVAngleDistortion: 8
@@ -83,6 +93,7 @@ ModelImporter:
     legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
     blendShapeNormalImportMode: 1
     normalSmoothingSource: 0
+    calculateBlendshapeNormalsDeltaFromImportedNormals: 1
   referencedClips: []
   importAnimation: 1
   humanDescription:
@@ -113,10 +124,3 @@ ModelImporter:
   userData: 
   assetBundleName: 
   assetBundleVariant: 
-AssetOrigin:
-  serializedVersion: 1
-  productId: 390864
-  packageName: 3D Low-Poly | Modular Household Starter Pack
-  packageVersion: 1.0.9
-  assetPath: Assets/JeffamazedDev/HouseholdPropsPack/Meshes/Main/DiningRoom/DiningTable.fbx
-  uploadId: 1011962

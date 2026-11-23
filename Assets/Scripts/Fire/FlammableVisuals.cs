@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering;
 
 /// Тільки читає стан Flammable і показує його. Логіка й візуал розділені,
 /// тож VFX можна міняти (або пулити) без змін у симуляції.
@@ -19,11 +20,12 @@ public class FlammableVisuals : MonoBehaviour
     [Tooltip("Порожньо = всі MeshRenderer у дочірніх")]
     [SerializeField] Renderer[] renderers;
 
-    static readonly int BaseColor = Shader.PropertyToID("_BaseColor"); // URP Lit
+    static readonly string[] ColorPropNames = { "_BaseColor", "_Color", "_MainColor", "_Tint" };
 
     Flammable flammable;
     MaterialPropertyBlock mpb;
     Color[] originalColors;
+    int[] colorProps;
     float lastChar = -1f;
     float sizeScale = 1f;
     float smokeUntil;
@@ -39,10 +41,12 @@ public class FlammableVisuals : MonoBehaviour
             renderers = GetComponentsInChildren<MeshRenderer>();
 
         originalColors = new Color[renderers.Length];
+        colorProps = new int[renderers.Length];
         for (int i = 0; i < renderers.Length; i++)
         {
             var mat = renderers[i].sharedMaterial;
-            originalColors[i] = mat && mat.HasProperty(BaseColor) ? mat.GetColor(BaseColor) : Color.white;
+            colorProps[i] = FindColorProp(mat);
+            originalColors[i] = colorProps[i] != -1 ? mat.GetColor(colorProps[i]) : Color.white;
         }
 
         flammable.Extinguished += OnFireEnded;
@@ -163,11 +167,26 @@ public class FlammableVisuals : MonoBehaviour
             lastChar = c;
             for (int i = 0; i < renderers.Length; i++)
             {
+                if (colorProps[i] == -1) continue; // шейдер без колірної властивості — не обвуглюємо
                 renderers[i].GetPropertyBlock(mpb);
-                mpb.SetColor(BaseColor, Color.Lerp(originalColors[i], flammable.material.charredColor, c));
+                mpb.SetColor(colorProps[i], Color.Lerp(originalColors[i], flammable.material.charredColor, c));
                 renderers[i].SetPropertyBlock(mpb);
             }
         }
+    }
+
+    /// Шукає колірну властивість, яку реально має шейдер (URP Lit, Standard, Shader Graph з паків)
+    static int FindColorProp(Material mat)
+    {
+        if (!mat || !mat.shader) return -1;
+        var sh = mat.shader;
+        foreach (var name in ColorPropNames)
+        {
+            int idx = sh.FindPropertyIndex(name);
+            if (idx >= 0 && sh.GetPropertyType(idx) == ShaderPropertyType.Color)
+                return Shader.PropertyToID(name);
+        }
+        return -1;
     }
 
     void OnFireEnded(Flammable f) => smokeUntil = Time.time + smokeAfterFire;
