@@ -4821,8 +4821,8 @@ ParticleSystemRenderer:
   m_MinParticleSize: 0
   m_MaxParticleSize: 0.5
   m_CameraVelocityScale: 0
-  m_VelocityScale: 0.06
-  m_LengthScale: 1.2
+  m_VelocityScale: 0.025
+  m_LengthScale: 1
   m_SortingFudge: 5
   m_NormalDirection: 1
   m_ShadowBias: 0
@@ -5067,9 +5067,9 @@ ParticleSystem:
         m_RotationOrder: 4
     startColor:
       serializedVersion: 2
-      minMaxState: 0
-      minColor: {r: 1, g: 1, b: 1, a: 1}
-      maxColor: {r: 0.95, g: 0.98, b: 1, a: 0.9}
+      minMaxState: 2
+      minColor: {r: 0.62, g: 0.9, b: 0.95, a: 1}
+      maxColor: {r: 0.92, g: 0.98, b: 1, a: 1}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -5133,8 +5133,8 @@ ParticleSystem:
     startSize:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 0.18
-      minScalar: 0.08
+      scalar: 0.32
+      minScalar: 0.15
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -9686,7 +9686,7 @@ ParticleSystemRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: cbb5bc0daed65dd418a480d19e23960c, type: 2}
+  - {fileID: 2100000, guid: ec541363f11afdb42b3c8d807fd19da9, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0

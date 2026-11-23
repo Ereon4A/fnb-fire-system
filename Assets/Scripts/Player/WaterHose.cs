@@ -22,6 +22,7 @@ public class WaterHose : MonoBehaviour
     SimpleFPSController controller;
     ParticleSystem stream;
     AudioSource loop;
+    WaterRibbon ribbon;
 
     void Start()
     {
@@ -47,6 +48,20 @@ public class WaterHose : MonoBehaviour
         ws.pushForce = pushForce;
         ws.ignoreRoot = controller ? controller.transform : transform.root;
 
+        // Мультяшна стрічка води поверх крапель
+        if (FireSystem.Instance && FireSystem.Instance.waterRibbonMat)
+        {
+            var rgo = new GameObject("WaterRibbon");
+            rgo.transform.SetParent(transform, false);
+            int pl = LayerMask.NameToLayer("Player"); // дзеркало шар Player не бачить
+            if (pl >= 0) rgo.layer = pl;
+            var lr = rgo.AddComponent<LineRenderer>();
+            lr.sharedMaterial = FireSystem.Instance.waterRibbonMat;
+            ribbon = rgo.AddComponent<WaterRibbon>();
+            ribbon.muzzle = stream.transform;
+            ribbon.hitMask = hitMask;
+        }
+
         if (FireSystem.Instance && FireSystem.Instance.hoseLoopClip)
         {
             loop = stream.gameObject.AddComponent<AudioSource>();
@@ -63,6 +78,7 @@ public class WaterHose : MonoBehaviour
     {
         IsSpraying = false;
         SetRate(0f);
+        if (ribbon) ribbon.SetSpraying(false);
     }
 
     void Update()
@@ -70,6 +86,7 @@ public class WaterHose : MonoBehaviour
         var mouse = Mouse.current;
         IsSpraying = mouse != null && mouse.leftButton.isPressed && Cursor.lockState == CursorLockMode.Locked;
         SetRate(IsSpraying ? particlesPerSecond : 0f);
+        if (ribbon) ribbon.SetSpraying(IsSpraying);
 
         if (IsSpraying && controller)
         {

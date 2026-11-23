@@ -38,6 +38,9 @@ public class FlammableVisuals : MonoBehaviour
     bool smoldering;
     bool ready;
     bool overlaysAdded;
+
+    // Вогонь з паку
+    PackFire packFire;
     Material[] overlays;
     bool sootPlaced;
     Light fireLight;
@@ -75,7 +78,8 @@ public class FlammableVisuals : MonoBehaviour
     void Start()
     {
         var fs = FireSystem.Instance;
-        fire = Setup(fire, fs ? fs.fireVfx : null);
+        if (!fire && fs && fs.fireVfxPrefab) SetupPackFire(fs.fireVfxPrefab);
+        else fire = Setup(fire, fs ? fs.fireVfx : null);
         smoke = Setup(smoke, fs ? fs.smokeVfx : null);
         steam = Setup(steam, fs ? fs.steamVfx : null);
 
@@ -173,6 +177,7 @@ public class FlammableVisuals : MonoBehaviour
         float intensity = flammable.Intensity;
 
         SetRate(fire, burning ? fireRate * intensity * sizeScale : 0f);
+        UpdatePackFire(burning, intensity);
 
         float smokeTarget = 0f;
         if (burning) smokeTarget = smokeRate * (0.5f + intensity) * sizeScale;
@@ -212,6 +217,35 @@ public class FlammableVisuals : MonoBehaviour
                 renderers[i].SetPropertyBlock(mpb);
             }
         }
+    }
+
+    // ---------- Вогонь з паку ----------
+
+    // Язики народжуються у верхній третині предмета: на стільниці, сидінні, а не між ніжками
+    const float TopPortion = 0.35f;
+
+    void SetupPackFire(GameObject prefab)
+    {
+        var wb = flammable.WorldBounds;
+        float h = Mathf.Max(0.05f, wb.size.y * TopPortion);
+        // Пак розрахований на вогнище ~0.5×0.5 м — більші предмети отримують більше частинок
+        float area = Mathf.Clamp(wb.size.x * wb.size.z / 0.25f, 0.6f, 8f);
+        packFire = PackFire.Create(prefab, transform, new Vector3(wb.size.x * 0.85f, h, wb.size.z * 0.85f), area);
+        PlacePackFire();
+    }
+
+    void PlacePackFire()
+    {
+        if (packFire == null) return;
+        var wb = flammable.WorldBounds;
+        packFire.Place(new Vector3(wb.center.x, wb.max.y - wb.size.y * TopPortion * 0.5f, wb.center.z));
+    }
+
+    void UpdatePackFire(bool burning, float intensity)
+    {
+        if (packFire == null) return;
+        PlacePackFire();
+        packFire.SetIntensity(burning ? 0.35f + 0.65f * intensity : 0f);
     }
 
     // ---------- Світло від вогню ----------

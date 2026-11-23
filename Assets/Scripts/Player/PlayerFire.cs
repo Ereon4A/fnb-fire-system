@@ -31,6 +31,7 @@ public class PlayerFire : MonoBehaviour
     PhysicsGrabber grabber;
     Transform cam;
     ParticleSystem flames;
+    PackFire packFlames;
     float burnTime;
     float rollWeight;
     float rollPhase;
@@ -54,7 +55,14 @@ public class PlayerFire : MonoBehaviour
     {
         // Полум'я внизу екрана — гравець бачить, що горить, навіть не дивлячись на себе
         var fs = FireSystem.Instance;
-        if (fs && fs.fireVfx && cam)
+        int playerLayer = LayerMask.NameToLayer("Player"); // дзеркало цей шар не бачить
+        if (fs && fs.fireVfxPrefab && cam)
+        {
+            packFlames = PackFire.Create(fs.fireVfxPrefab, cam, new Vector3(1.2f, 0.15f, 0.3f), 2f, 0.5f, false, playerLayer);
+            packFlames.Root.localPosition = flamesOffset + Vector3.down * 0.1f;
+            packFlames.Root.localRotation = Quaternion.identity;
+        }
+        else if (fs && fs.fireVfx && cam)
         {
             flames = Instantiate(fs.fireVfx, cam);
             flames.transform.localPosition = flamesOffset;
@@ -98,6 +106,7 @@ public class PlayerFire : MonoBehaviour
         }
 
         SetRate(burning ? flamesRate * (0.3f + flammable.Intensity) : 0f);
+        packFlames?.SetIntensity(burning ? 0.4f + 0.6f * flammable.Intensity : 0f);
     }
 
     void SetRate(float rate)

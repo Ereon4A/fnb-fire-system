@@ -30,7 +30,8 @@ public static class FireVfxBuilder
         var smoke = Save(BuildSmoke(alpha, "VFX_Smoke", new Color(0.32f, 0.31f, 0.3f, 0.6f), 2.2f, 3.6f, 0.8f, 1.4f), "VFX_Smoke");
         var steam = Save(BuildSmoke(alpha, "VFX_Steam", new Color(0.97f, 0.97f, 1f, 0.7f), 1.0f, 1.8f, 0.45f, 0.9f), "VFX_Steam");
         var explosion = Save(BuildExplosion(additive, alpha), "VFX_Explosion");
-        var water = Save(BuildWater(dropMat), "VFX_Water");
+        var water = Save(BuildWater(dropMat, alpha), "VFX_Water");
+        var ribbonMat = CreateRibbonMaterial();
         var foam = Save(BuildFoam(alpha), "VFX_Foam");
         var sootMat = CreateMaterial("M_Soot", smokeTex, false);
         sootMat.SetColor("_BaseColor", new Color(0.03f, 0.025f, 0.02f, 0.85f));
@@ -49,6 +50,8 @@ public static class FireVfxBuilder
             fs.foamVfx = foam.GetComponent<ParticleSystem>();
             fs.sootDecal = soot;
             fs.charOverlay = charOverlay;
+            fs.waterRibbonMat = null; // стрічку вимкнено: не вписалась у стиль, лишаємо краплі
+            if (!fs.fireVfxPrefab) fs.fireVfxPrefab = FindPackFire(); // вибраний вручну пак не затираємо
             EditorUtility.SetDirty(fs);
             EditorSceneManager.MarkSceneDirty(fs.gameObject.scene);
         }
@@ -138,9 +141,9 @@ public static class FireVfxBuilder
         var main = ps.main;
         main.loop = true;
         main.startLifetime = new ParticleSystem.MinMaxCurve(0.45f, 0.75f);
-        main.startSize = new ParticleSystem.MinMaxCurve(0.45f, 0.8f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.55f, 0.95f);
         main.startRotation = new ParticleSystem.MinMaxCurve(-0.15f, 0.15f); // язики стоять вертикально
-        main.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.95f, 0.85f), new Color(1f, 0.8f, 0.6f));
+        main.startColor = Color.white; // кольори — в текстурі
         main.maxParticles = 300;
 
         var em = ps.emission;
@@ -163,9 +166,9 @@ public static class FireVfxBuilder
         col.enabled = true;
         col.color = new ParticleSystem.MinMaxGradient(Grad(
             (0f, new Color(1f, 1f, 1f, 0f)),
-            (0.1f, new Color(1f, 1f, 1f, 0.9f)),
-            (0.6f, new Color(1f, 0.8f, 0.6f, 0.7f)),
-            (1f, new Color(0.7f, 0.3f, 0.15f, 0f))));
+            (0.08f, new Color(1f, 1f, 1f, 1f)),
+            (0.7f, new Color(1f, 1f, 1f, 1f)),
+            (1f, new Color(1f, 0.75f, 0.55f, 0f))));
 
         var size = ps.sizeOverLifetime;
         size.enabled = true;
@@ -287,23 +290,22 @@ public static class FireVfxBuilder
                 float u = (x + 0.5f) / tile;
                 float v = (y + 0.5f) / tile; // 0 = низ, 1 = верх
 
-                float sway = 0.07f * Mathf.Sin(v * 5f + phase) * v;
-                float width = 0.36f * Mathf.Pow(1f - v, 0.65f) + 0.02f;
-                float n = Fbm(u * 3f + phase, v * 3.5f - t * 4f);
+                // Toon-стиль як у трейлері: тверді краї, три плоскі кольорові смуги
+                float sway = 0.09f * Mathf.Sin(v * 4f + phase) * v;
+                float width = 0.4f * Mathf.Pow(1f - v, 0.8f) + 0.03f;
+                float n = Fbm(u * 2.5f + phase, v * 3f - t * 4f);
                 float d = Mathf.Abs(u - 0.5f - sway) / width;
 
-                float flame = 1f - d + (n - 0.5f) * 0.9f * (0.3f + v);
-                flame *= SS(0f, 0.12f, v);          // м'який низ
-                flame *= 1f - SS(0.55f, 1f, v + (n - 0.5f) * 0.3f); // рваний верх
+                float flame = 1f - d + (n - 0.5f) * 0.6f * (0.3f + v);
+                flame *= SS(0f, 0.1f, v);
+                flame *= 1f - SS(0.6f, 1f, v + (n - 0.5f) * 0.35f);
                 flame = Mathf.Clamp01(flame);
 
-                float a = SS(0.0f, 0.65f, flame);
-                float heat = Mathf.Clamp01(flame * 1.4f - v * 0.4f);
-                Color c = heat > 0.7f
-                    ? Color.Lerp(new Color(1f, 0.85f, 0.4f), new Color(1f, 1f, 0.9f), (heat - 0.7f) / 0.3f)
-                    : heat > 0.35f
-                        ? Color.Lerp(new Color(1f, 0.45f, 0.08f), new Color(1f, 0.85f, 0.4f), (heat - 0.35f) / 0.35f)
-                        : Color.Lerp(new Color(0.7f, 0.1f, 0.02f), new Color(1f, 0.45f, 0.08f), heat / 0.35f);
+                float a = SS(0.16f, 0.22f, flame);
+                float heat = flame - v * 0.25f;
+                Color c = heat > 0.62f ? new Color(1f, 0.96f, 0.72f)
+                        : heat > 0.38f ? new Color(1f, 0.78f, 0.2f)
+                        : new Color(1f, 0.47f, 0.08f);
                 c.a = a;
                 px[(ty * tile + y) * sizePx + tx * tile + x] = c;
             }
@@ -333,6 +335,66 @@ public static class FireVfxBuilder
         tex.SetPixels(px);
         tex.Apply();
         return SaveTexture(tex, "T_SmokePuff");
+    }
+
+    /// Мультяшна стрічка води: блакитна, зі світлою смугою по центру й "потоками" вздовж
+    static Material CreateRibbonMaterial()
+    {
+        const int W = 128, H = 32;
+        var tex = new Texture2D(W, H, TextureFormat.RGBA32, false);
+        var px = new Color[W * H];
+        var baseC = new Color(0.45f, 0.82f, 0.92f);
+        var light = new Color(0.82f, 0.97f, 1f);
+        var dark = new Color(0.3f, 0.62f, 0.8f);
+        for (int y = 0; y < H; y++)
+        for (int x = 0; x < W; x++)
+        {
+            float v = (y + 0.5f) / H, u = (x + 0.5f) / W;
+            float across = Mathf.Abs(v - 0.5f) * 2f; // 0 центр, 1 край
+            float n = Fbm(u * 6f, v * 2f);
+            Color c = across < 0.25f + (n - 0.5f) * 0.25f ? light : across > 0.8f ? dark : baseC;
+            // поздовжні білі "штрихи" течії
+            if (Mathf.Abs(Mathf.Sin((u * 6f + n) * Mathf.PI)) > 0.97f && across < 0.6f) c = Color.white;
+            c.a = 1f - SS(0.9f, 1f, across);
+            px[y * W + x] = c;
+        }
+        tex.SetPixels(px);
+        tex.Apply();
+        tex = SaveTexture(tex, "T_WaterRibbon");
+        var ti = (TextureImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(tex));
+        ti.wrapModeU = TextureWrapMode.Repeat;
+        ti.wrapModeV = TextureWrapMode.Clamp;
+        ti.SaveAndReimport();
+        tex = AssetDatabase.LoadAssetAtPath<Texture2D>(AssetDatabase.GetAssetPath(tex));
+
+        string path = $"{Folder}/M_WaterRibbon.mat";
+        var shader = Shader.Find("Universal Render Pipeline/Unlit");
+        var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (!m) { m = new Material(shader); AssetDatabase.CreateAsset(m, path); }
+        else m.shader = shader;
+        m.SetTexture("_BaseMap", tex);
+        m.SetColor("_BaseColor", Color.white);
+        m.SetFloat("_Surface", 1f);
+        m.SetFloat("_Blend", 0f);
+        m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+        m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+        m.SetFloat("_ZWrite", 0f);
+        m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        m.SetOverrideTag("RenderType", "Transparent");
+        m.renderQueue = (int)RenderQueue.Transparent;
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    /// Вогонь з паку "Fully Opaque Fire" (RomanCHACORNAC), якщо імпортований
+    static GameObject FindPackFire()
+    {
+        foreach (var guid in AssetDatabase.FindAssets("VFX_Fire t:Prefab"))
+        {
+            var p = AssetDatabase.GUIDToAssetPath(guid);
+            if (p.Contains("RomanCHACORNAC")) return AssetDatabase.LoadAssetAtPath<GameObject>(p);
+        }
+        return null;
     }
 
     static Texture2D SaveTexture(Texture2D tex, string name)
@@ -450,7 +512,7 @@ public static class FireVfxBuilder
         return root;
     }
 
-    static GameObject BuildWater(Material mat)
+    static GameObject BuildWater(Material mat, Material splashMat = null)
     {
         // Як у трейлері: товстий яскраво-блакитний струмінь, біла піна в місці удару
         var ps = NewSystem("VFX_Water", mat, out var go);
@@ -489,19 +551,19 @@ public static class FireVfxBuilder
 
         var r = go.GetComponent<ParticleSystemRenderer>();
         r.renderMode = ParticleSystemRenderMode.Stretch;
-        r.velocityScale = 0.06f;
-        r.lengthScale = 1.2f;
+        r.velocityScale = 0.025f; // короткий хвіст: смуга тягнеться НАЗАД, довга — "вода до брандспойта"
+        r.lengthScale = 1f;
         r.sortingFudge = 5f;
 
         // Бризки білої піни — на кожне зіткнення
-        var splash = NewSystem("Splash", mat, out var splashGo);
+        var splash = NewSystem("Splash", splashMat ? splashMat : mat, out var splashGo);
         splashGo.transform.SetParent(go.transform, false);
         var sm = splash.main;
         sm.loop = true;
         sm.startLifetime = new ParticleSystem.MinMaxCurve(0.25f, 0.45f);
         sm.startSpeed = new ParticleSystem.MinMaxCurve(1.2f, 2.8f);
-        sm.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.18f);
-        sm.startColor = new Color(0.95f, 0.98f, 1f, 0.9f);
+        sm.startSize = new ParticleSystem.MinMaxCurve(0.15f, 0.32f);
+        sm.startColor = new ParticleSystem.MinMaxGradient(new Color(0.62f, 0.9f, 0.95f, 1f), new Color(0.92f, 0.98f, 1f, 1f));
         sm.gravityModifier = 1.2f;
         sm.maxParticles = 400;
         var se = splash.emission;

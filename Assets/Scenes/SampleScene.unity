@@ -5560,6 +5560,7 @@ MonoBehaviour:
   foamVfx: {fileID: 6167947719691964319, guid: 79030e0db21278a478bde080d07ee880, type: 3}
   sootDecal: {fileID: 3695929334982832804, guid: 6351dcbe8bf591a488b5a2aad3e266f1, type: 3}
   charOverlay: {fileID: 2100000, guid: f311faccca4787a4da60daedb129770b, type: 2}
+  waterRibbonMat: {fileID: 2100000, guid: 4fe3afc1b20f37a46891c39e5a847cee, type: 2}
   explosionClip: {fileID: 0}
   fireLoopClip: {fileID: 0}
   hoseLoopClip: {fileID: 0}

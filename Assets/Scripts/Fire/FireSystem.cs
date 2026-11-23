@@ -31,6 +31,8 @@ public class FireSystem : MonoBehaviour
     static int mask = ~0;
 
     [Header("Default VFX (заповнює Tools/Fire/Create VFX Prefabs)")]
+    [Tooltip("Префаб вогню з паку (кілька систем частинок). Якщо заданий — використовується замість fireVfx")]
+    public GameObject fireVfxPrefab;
     public ParticleSystem fireVfx;
     public ParticleSystem smokeVfx;
     public ParticleSystem steamVfx;
@@ -41,6 +43,8 @@ public class FireSystem : MonoBehaviour
     public GameObject sootDecal;
     [Tooltip("Прозорий чорний шар поверх моделей, чиї шейдери не мають кольору")]
     public Material charOverlay;
+    [Tooltip("Матеріал суцільної стрічки води (мультяшний струмінь)")]
+    public Material waterRibbonMat;
 
     [Header("Audio (необов'язково)")]
     public AudioClip explosionClip;

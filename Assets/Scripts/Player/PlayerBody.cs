@@ -22,11 +22,13 @@ public class PlayerBody : MonoBehaviour
     CharacterController cc;
     Flammable flammable;
     ParticleSystem fire;
+    PackFire packFire;
     ToolSwitcher switcher;
 
     /// Хвіст брандспойта в руці — сюди під'єднується рукав від гідранта
     public Transform HoseTail { get; private set; }
     float speed;
+    Vector3 bodyCenterOffset;
 
     void Awake()
     {
@@ -46,6 +48,14 @@ public class PlayerBody : MonoBehaviour
     void Start()
     {
         var fs = FireSystem.Instance;
+        if (fs && fs.fireVfxPrefab && transform.parent)
+        {
+            var bb = BodyBounds();
+            packFire = PackFire.Create(fs.fireVfxPrefab, transform.parent,
+                new Vector3(bb.size.x * 0.6f, bb.size.y * 0.8f, bb.size.z * 0.6f), 1.5f, 1f, true, gameObject.layer);
+            bodyCenterOffset = bb.center - transform.parent.position;
+            return;
+        }
         if (!fs || !fs.fireVfx || !transform.parent) return;
 
         // Вогонь — на корені гравця (масштаб 1), розміром з тіло
@@ -91,6 +101,13 @@ public class PlayerBody : MonoBehaviour
         float target = new Vector2(v.x, v.z).magnitude;
         speed = Mathf.Lerp(speed, target, Time.deltaTime * 10f);
         if (anim && anim.runtimeAnimatorController) anim.SetFloat(SpeedId, speed);
+
+        if (packFire != null)
+        {
+            bool b = flammable && flammable.IsBurning;
+            packFire.Place(transform.parent.position + bodyCenterOffset);
+            packFire.SetIntensity(b ? 0.4f + 0.6f * flammable.Intensity : 0f);
+        }
 
         if (fire)
         {
