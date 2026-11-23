@@ -18,6 +18,10 @@ public class PhysicsGrabber : MonoBehaviour
     public Rigidbody Held { get; private set; }
 
     string prompt;
+    FireExtinguisher extinguisher;
+    float refilledUntil;
+
+    void Awake() => extinguisher = GetComponent<FireExtinguisher>();
 
     bool oldGravity;
     RigidbodyInterpolation oldInterpolation;
@@ -61,11 +65,23 @@ public class PhysicsGrabber : MonoBehaviour
         var rb = hit.rigidbody;
         if (rb && !rb.isKinematic && rb.mass <= maxMass) { prompt = "E — взяти"; return; }
         var stove = hit.collider.GetComponentInParent<StoveBurner>();
-        if (stove) prompt = stove.isOn ? "E — вимкнути плиту" : "E — увімкнути плиту";
+        if (stove) { prompt = stove.isOn ? "E — вимкнути плиту" : "E — увімкнути плиту"; return; }
+        var station = hit.collider.GetComponentInParent<RefillStation>();
+        if (station && extinguisher) prompt = extinguisher.IsFull ? "Вогнегасник повний" : "E — заправити вогнегасник";
     }
 
     void OnGUI()
     {
+        if (Time.time < refilledUntil)
+        {
+            var ok = new GUIStyle(GUI.skin.label)
+            {
+                fontSize = Mathf.RoundToInt(Screen.height * 0.026f),
+                fontStyle = FontStyle.Bold,
+                alignment = TextAnchor.MiddleCenter
+            };
+            GUI.Label(new Rect(0, Screen.height * 0.6f, Screen.width, 50), "Вогнегасник заправлено!", ok);
+        }
         if (string.IsNullOrEmpty(prompt)) return;
         var style = new GUIStyle(GUI.skin.label)
         {
@@ -83,6 +99,13 @@ public class PhysicsGrabber : MonoBehaviour
         // Спершу — взаємодія з плитою (кинетичні об'єкти не підбираються)
         var stove = hit.collider.GetComponentInParent<StoveBurner>();
         if (stove && (!hit.rigidbody || hit.rigidbody.isKinematic)) { stove.Toggle(); return; }
+
+        var station = hit.collider.GetComponentInParent<RefillStation>();
+        if (station)
+        {
+            if (extinguisher && !extinguisher.IsFull) { station.Refill(extinguisher); refilledUntil = Time.time + 1.5f; }
+            return;
+        }
 
         var rb = hit.rigidbody;
         if (!rb || rb.isKinematic || rb.mass > maxMass) return;

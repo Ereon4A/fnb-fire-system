@@ -481,6 +481,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -1221,6 +1222,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -1378,6 +1380,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -2054,6 +2057,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -2191,6 +2195,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -2603,7 +2608,7 @@ MonoBehaviour:
   foamPerParticle: 0.04
   pushForce: 0.02
   capacity: 4
-  rechargePerSecond: 0.4
+  rechargePerSecond: 0
   hitMask:
     serializedVersion: 2
     m_Bits: 63
@@ -2846,6 +2851,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -4517,6 +4523,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -4702,6 +4709,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -4806,6 +4814,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -4879,6 +4888,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -5488,6 +5498,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -6681,6 +6692,7 @@ MonoBehaviour:
   smokeRate: 8
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -7323,6 +7335,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -7433,6 +7446,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -7575,6 +7589,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -7742,6 +7757,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -7837,6 +7853,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -8253,6 +8270,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -8495,6 +8513,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -8684,6 +8703,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -8961,6 +8981,7 @@ MonoBehaviour:
   smokeRate: 8
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -9237,8 +9258,20 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 4.015289, y: 3.4336483, z: 7.043902}
+  m_Size: {x: 3, y: 3.4336483, z: 7.043902}
   m_Center: {x: 0.045088768, y: 1.6644317, z: -0.396801}
+--- !u!114 &1222225814
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1222225811}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8ab924a130fb6544e856e87d9060706a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RefillStation
 --- !u!1001 &1239535337
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -10889,6 +10922,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -11146,6 +11180,7 @@ MonoBehaviour:
   smokeRate: 8
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -11246,6 +11281,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -11619,6 +11655,7 @@ MonoBehaviour:
   smokeRate: 8
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -11980,6 +12017,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 585126287121132216, guid: a949dd5f4fd94684d8b3302a7b725e18, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1222225813}
+    - targetCorrespondingSourceObject: {fileID: 585126287121132216, guid: a949dd5f4fd94684d8b3302a7b725e18, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1222225814}
   m_SourcePrefab: {fileID: 100100000, guid: a949dd5f4fd94684d8b3302a7b725e18, type: 3}
 --- !u!1 &1676976824
 GameObject:
@@ -12190,6 +12230,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -12633,6 +12674,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -12826,6 +12868,7 @@ MonoBehaviour:
   smokeRate: 8
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -13185,6 +13228,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -13757,6 +13801,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -13804,6 +13849,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -13851,6 +13897,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -14100,6 +14147,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -14316,6 +14364,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -14420,6 +14469,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
@@ -14614,6 +14664,7 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  smolderTime: 25
   lightIntensity: 3
   lightRange: 3.5
   lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}

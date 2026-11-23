@@ -13,6 +13,13 @@ public class GameHUD : MonoBehaviour
     bool show;
     float shownAt;
 
+    // Результат: пожежа почалась → нічого не горить N секунд і плиту вимкнено → перемога
+    bool fireStarted, won;
+    float fireStartTime, calmSince = -1f, winTime;
+    int savedPercent;
+    bool stoveStillOn;
+    StoveBurner[] stoves;
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics() => seenOnce = false;
 
@@ -21,10 +28,39 @@ public class GameHUD : MonoBehaviour
         show = showOnStart && !seenOnce;
         seenOnce = true;
         shownAt = Time.unscaledTime;
+        stoves = FindObjectsByType<StoveBurner>(FindObjectsInactive.Exclude);
+    }
+
+    void UpdateOutcome()
+    {
+        if (won) return;
+        int burning = FireSystem.BurningCount;
+        if (!fireStarted && burning > 0) { fireStarted = true; fireStartTime = Time.time; }
+        if (!fireStarted) return;
+
+        stoveStillOn = false;
+        foreach (var s in stoves) if (s && s.isOn) stoveStillOn = true;
+
+        if (burning > 0) { calmSince = -1f; return; }
+        if (calmSince < 0f) calmSince = Time.time;
+        if (stoveStillOn || Time.time - calmSince < 4f) return;
+
+        won = true;
+        winTime = Time.time - fireStartTime;
+        int total = 0, saved = 0;
+        foreach (var f in FireSystem.All)
+        {
+            if (!f.material || !f.material.CanBurn || f.GetComponent<PlayerFire>()) continue;
+            total++;
+            if (f.State != FireState.Charred) saved++;
+        }
+        savedPercent = total > 0 ? Mathf.RoundToInt(100f * saved / total) : 100;
     }
 
     void Update()
     {
+        UpdateOutcome();
+
         var kb = Keyboard.current;
         var mouse = Mouse.current;
         if (kb == null) return;
@@ -48,10 +84,42 @@ public class GameHUD : MonoBehaviour
             show = false;
     }
 
+    void DrawOutcome(float h)
+    {
+        if (!fireStarted) return;
+        var style = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter, richText = true, fontStyle = FontStyle.Bold,
+            fontSize = Mathf.RoundToInt(h * 0.026f)
+        };
+
+        if (!won)
+        {
+            // Вогонь загашено, але плита гріє далі — підказка, чому перемоги ще немає
+            if (calmSince >= 0f && stoveStillOn)
+                GUI.Label(new Rect(0, h * 0.2f, Screen.width, h * 0.05f), "<color=#FF9966>Плита досі увімкнена! Вимкни її (E)</color>", style);
+            return;
+        }
+
+        GUI.color = new Color(0f, 0f, 0f, 0.55f);
+        GUI.DrawTexture(new Rect(0, h * 0.3f, Screen.width, h * 0.26f), Texture2D.whiteTexture);
+        GUI.color = Color.white;
+
+        var title = new GUIStyle(style) { fontSize = Mathf.RoundToInt(h * 0.06f) };
+        GUI.Label(new Rect(0, h * 0.32f, Screen.width, h * 0.09f), "<color=#7CFC7C>ПОЖЕЖУ ЗАГАШЕНО!</color>", title);
+        int m = (int)(winTime / 60f), sec = (int)(winTime % 60f);
+        string verdict = savedPercent >= 80 ? "Ідеальна робота!" : savedPercent >= 50 ? "Непогано, але кухні дісталося." : "Ну... будинок стоїть.";
+        GUI.Label(new Rect(0, h * 0.41f, Screen.width, h * 0.05f), $"Час: {m}:{sec:00}    Врятовано: {savedPercent}%    {verdict}", style);
+        var small = new GUIStyle(style) { fontStyle = FontStyle.Normal, fontSize = Mathf.RoundToInt(h * 0.02f) };
+        GUI.Label(new Rect(0, h * 0.47f, Screen.width, h * 0.05f), "R — ще раз", small);
+    }
+
     void OnGUI()
     {
         float h = Screen.height;
         int small = Mathf.RoundToInt(h * 0.018f);
+
+        DrawOutcome(h);
 
         if (!show)
         {
@@ -101,7 +169,8 @@ public class GameHUD : MonoBehaviour
             "• <color=#FF7F50>Вода на палаючій олії — спалах.</color> Плиту гаси вогнегасником.\n" +
             "• Газовий балон вибухає, коли нагріється. Відтягни його — або ні.\n" +
             "• Мокре не горить, поки не висохне. Потримаєш палаюче в руках надто довго — загоришся сам.\n" +
-            "• Шланг має обмежену довжину: далеко від гідранта не відійдеш.", body);
+            "• Шланг має обмежену довжину: далеко від гідранта не відійдеш.\n" +
+            "• Вогнегасник сильний, але швидко закінчується. Заправити — біля пожежної машини (E).", body);
 
         GUILayout.FlexibleSpace();
         var start = new GUIStyle(body) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };

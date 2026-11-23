@@ -27,8 +27,8 @@ public static class FireVfxBuilder
         var dropMat = CreateMaterial("M_Droplet", tex, false);            // вода, піна
 
         var fire = Save(BuildFire(flameMat, additive), "VFX_Fire");
-        var smoke = Save(BuildSmoke(alpha, "VFX_Smoke", new Color(0.12f, 0.12f, 0.12f, 0.55f), 2f, 3.5f, 0.6f, 1.2f), "VFX_Smoke");
-        var steam = Save(BuildSmoke(alpha, "VFX_Steam", new Color(0.95f, 0.95f, 1f, 0.45f), 0.8f, 1.4f, 0.25f, 0.5f), "VFX_Steam");
+        var smoke = Save(BuildSmoke(alpha, "VFX_Smoke", new Color(0.32f, 0.31f, 0.3f, 0.6f), 2.2f, 3.6f, 0.8f, 1.4f), "VFX_Smoke");
+        var steam = Save(BuildSmoke(alpha, "VFX_Steam", new Color(0.97f, 0.97f, 1f, 0.7f), 1.0f, 1.8f, 0.45f, 0.9f), "VFX_Steam");
         var explosion = Save(BuildExplosion(additive, alpha), "VFX_Explosion");
         var water = Save(BuildWater(dropMat), "VFX_Water");
         var foam = Save(BuildFoam(alpha), "VFX_Foam");
@@ -452,24 +452,30 @@ public static class FireVfxBuilder
 
     static GameObject BuildWater(Material mat)
     {
+        // Як у трейлері: товстий яскраво-блакитний струмінь, біла піна в місці удару
         var ps = NewSystem("VFX_Water", mat, out var go);
         var main = ps.main;
         main.loop = true;
         main.playOnAwake = true;
         main.startLifetime = new ParticleSystem.MinMaxCurve(1.5f, 2f);
-        main.startSpeed = new ParticleSystem.MinMaxCurve(14f, 17f);
-        main.startSize = new ParticleSystem.MinMaxCurve(0.1f, 0.18f);
-        main.startColor = new Color(0.65f, 0.82f, 1f, 0.8f);
+        main.startSpeed = new ParticleSystem.MinMaxCurve(14f, 16f);
+        main.startSize = new ParticleSystem.MinMaxCurve(0.2f, 0.3f);
+        main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.45f, 0.78f, 1f, 0.9f), new Color(0.7f, 0.9f, 1f, 0.9f));
         main.gravityModifier = 1f;
-        main.maxParticles = 800;
+        main.maxParticles = 1000;
 
         var em = ps.emission;
         em.rateOverTime = 0f;
 
         var shape = ps.shape;
         shape.shapeType = ParticleSystemShapeType.Cone; // летить уздовж +Z
-        shape.angle = 2.5f;
-        shape.radius = 0.03f;
+        shape.angle = 1.5f;
+        shape.radius = 0.02f;
+
+        var size = ps.sizeOverLifetime;
+        size.enabled = true;
+        size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
+            new Keyframe(0f, 0.15f), new Keyframe(0.05f, 1f), new Keyframe(1f, 1.4f))); // тонкий біля брандспойта, далі розширюється
 
         var col = ps.collision;
         col.enabled = true;
@@ -478,14 +484,42 @@ public static class FireVfxBuilder
         col.quality = ParticleSystemCollisionQuality.High;
         col.dampen = 0.6f;
         col.bounce = 0.15f;
-        col.lifetimeLoss = 0.4f;
+        col.lifetimeLoss = 0.5f;
         col.sendCollisionMessages = true;
 
         var r = go.GetComponent<ParticleSystemRenderer>();
-        r.renderMode = ParticleSystemRenderMode.Stretch; // струмінь, а не крапки
-        r.velocityScale = 0.04f;
-        r.lengthScale = 1.5f;
+        r.renderMode = ParticleSystemRenderMode.Stretch;
+        r.velocityScale = 0.06f;
+        r.lengthScale = 1.2f;
         r.sortingFudge = 5f;
+
+        // Бризки білої піни — на кожне зіткнення
+        var splash = NewSystem("Splash", mat, out var splashGo);
+        splashGo.transform.SetParent(go.transform, false);
+        var sm = splash.main;
+        sm.loop = true;
+        sm.startLifetime = new ParticleSystem.MinMaxCurve(0.25f, 0.45f);
+        sm.startSpeed = new ParticleSystem.MinMaxCurve(1.2f, 2.8f);
+        sm.startSize = new ParticleSystem.MinMaxCurve(0.08f, 0.18f);
+        sm.startColor = new Color(0.95f, 0.98f, 1f, 0.9f);
+        sm.gravityModifier = 1.2f;
+        sm.maxParticles = 400;
+        var se = splash.emission;
+        se.rateOverTime = 0f;
+        se.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)2, (short)3) });
+        var ssh = splash.shape;
+        ssh.shapeType = ParticleSystemShapeType.Hemisphere;
+        ssh.radius = 0.05f;
+        var sc = splash.colorOverLifetime;
+        sc.enabled = true;
+        sc.color = new ParticleSystem.MinMaxGradient(Grad(
+            (0f, new Color(1f, 1f, 1f, 1f)),
+            (1f, new Color(1f, 1f, 1f, 0f))));
+        splashGo.GetComponent<ParticleSystemRenderer>().sortingFudge = 4f;
+
+        var sub = ps.subEmitters;
+        sub.enabled = true;
+        sub.AddSubEmitter(splash, ParticleSystemSubEmitterType.Collision, ParticleSystemSubEmitterProperties.InheritNothing, 0.35f);
         return go;
     }
 

@@ -16,7 +16,8 @@ public class FireExtinguisher : MonoBehaviour
     [SerializeField] float pushForce = 0.02f;
     [Tooltip("Секунд безперервного розпилення")]
     [SerializeField] float capacity = 6f;
-    [SerializeField] float rechargePerSecond = 0.4f;
+    [Tooltip("Природне відновлення — повільне; повний заряд — біля пожежної машини (E)")]
+    [SerializeField] float rechargePerSecond = 0.2f;
     [SerializeField] LayerMask hitMask = ~0;
 
     public bool IsSpraying { get; private set; }
@@ -28,6 +29,14 @@ public class FireExtinguisher : MonoBehaviour
     bool empty;
 
     void Awake() => Charge = capacity;
+
+    public bool IsFull => Charge >= capacity - 0.01f;
+
+    public void Refill()
+    {
+        Charge = capacity;
+        empty = false;
+    }
 
     void Start()
     {

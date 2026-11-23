@@ -14,9 +14,11 @@ public class FlammableVisuals : MonoBehaviour
     [SerializeField] ParticleSystem steam;
     [SerializeField] float fireRate = 70f;
     [SerializeField] float smokeRate = 10f;
-    [SerializeField] float steamRate = 25f;
+    [SerializeField] float steamRate = 35f;
     [Tooltip("Скільки секунд димить після згасання")]
     [SerializeField] float smokeAfterFire = 4f;
+    [Tooltip("Скільки секунд тліє згорілий об'єкт (тонка цівка диму)")]
+    [SerializeField] float smolderTime = 25f;
     [Header("Fire light")]
     [SerializeField] float lightIntensity = 3f;
     [SerializeField] float lightRange = 3.5f;
@@ -33,6 +35,7 @@ public class FlammableVisuals : MonoBehaviour
     float lastChar = -1f;
     float sizeScale = 1f;
     float smokeUntil;
+    bool smoldering;
     bool ready;
     bool overlaysAdded;
     Material[] overlays;
@@ -64,7 +67,7 @@ public class FlammableVisuals : MonoBehaviour
         }
 
         flammable.Extinguished += OnFireEnded;
-        flammable.Charred += OnFireEnded;
+        flammable.Charred += OnCharred;
         flammable.Charred += PlaceSoot;
         flickerSeed = Random.value * 100f;
     }
@@ -102,7 +105,7 @@ public class FlammableVisuals : MonoBehaviour
     {
         if (!flammable) return;
         flammable.Extinguished -= OnFireEnded;
-        flammable.Charred -= OnFireEnded;
+        flammable.Charred -= OnCharred;
         flammable.Charred -= PlaceSoot;
     }
 
@@ -173,7 +176,7 @@ public class FlammableVisuals : MonoBehaviour
 
         float smokeTarget = 0f;
         if (burning) smokeTarget = smokeRate * (0.5f + intensity) * sizeScale;
-        else if (Time.time < smokeUntil) smokeTarget = smokeRate * 0.6f * sizeScale;
+        else if (Time.time < smokeUntil) smokeTarget = smokeRate * (smoldering ? 0.2f : 0.6f) * sizeScale;
         SetRate(smoke, smokeTarget);
 
         SetRate(steam, flammable.IsSteaming ? steamRate * sizeScale : 0f);
@@ -324,7 +327,10 @@ public class FlammableVisuals : MonoBehaviour
         return -1;
     }
 
-    void OnFireEnded(Flammable f) => smokeUntil = Time.time + smokeAfterFire;
+    void OnFireEnded(Flammable f) { smoldering = false; smokeUntil = Time.time + smokeAfterFire; }
+
+    // Згоріле ще довго тліє — тонкі цівки диму, як у трейлері
+    void OnCharred(Flammable f) { smoldering = true; smokeUntil = Time.time + smolderTime; }
 
     static void SetRate(ParticleSystem ps, float rate)
     {
