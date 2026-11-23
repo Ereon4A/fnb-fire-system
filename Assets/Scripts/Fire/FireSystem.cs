@@ -29,6 +29,10 @@ public class FireSystem : MonoBehaviour
     public GameObject explosionVfx;
     public ParticleSystem waterVfx;
     public ParticleSystem foamVfx;
+    [Tooltip("Пляма кіптяви, що лишається після згорілого об'єкта")]
+    public GameObject sootDecal;
+    [Tooltip("Прозорий чорний шар поверх моделей, чиї шейдери не мають кольору")]
+    public Material charOverlay;
 
     [Header("Audio (необов'язково)")]
     public AudioClip explosionClip;

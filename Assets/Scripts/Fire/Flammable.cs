@@ -24,8 +24,14 @@ public class Flammable : MonoBehaviour
         ? 0.2f + 0.8f * Mathf.InverseLerp(material.ignitionTemperature, material.maxTemperature, Temperature)
         : 0f;
 
-    /// 0 = цілий, 1 = повністю обвуглений
-    public float CharAmount => material.CanBurn ? 1f - FuelLeft / material.fuel : 0f;
+    /// Найвища температура, до якої об'єкт колись нагрівся
+    public float PeakTemperature { get; private set; } = FireSystem.AmbientTemperature;
+
+    /// 0 = цілий, 1 = повністю обвуглений.
+    /// Негорючі (метал) не згорають, але вкриваються кіптявою від сильного нагріву.
+    public float CharAmount => material.CanBurn
+        ? 1f - FuelLeft / material.fuel
+        : Mathf.InverseLerp(150f, 600f, PeakTemperature) * 0.8f;
 
     public event Action<Flammable> Ignited, Extinguished, Charred, Exploded;
 
@@ -130,6 +136,7 @@ public class Flammable : MonoBehaviour
         }
 
         Temperature += heat * material.heatAbsorption;
+        if (Temperature > PeakTemperature) PeakTemperature = Temperature;
 
         if (IsBurning)
         {

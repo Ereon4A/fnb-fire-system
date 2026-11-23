@@ -17,6 +17,10 @@ public class FlammableVisuals : MonoBehaviour
     [SerializeField] float steamRate = 25f;
     [Tooltip("Скільки секунд димить після згасання")]
     [SerializeField] float smokeAfterFire = 4f;
+    [Header("Fire light")]
+    [SerializeField] float lightIntensity = 3f;
+    [SerializeField] float lightRange = 3.5f;
+    [SerializeField] Color lightColor = new Color(1f, 0.55f, 0.2f);
     [Tooltip("Порожньо = всі MeshRenderer у дочірніх")]
     [SerializeField] Renderer[] renderers;
 
@@ -30,6 +34,15 @@ public class FlammableVisuals : MonoBehaviour
     float sizeScale = 1f;
     float smokeUntil;
     bool ready;
+    bool overlaysAdded;
+    Material[] overlays;
+    bool sootPlaced;
+    Light fireLight;
+    float flickerSeed;
+
+    static int activeLights;
+    const int MaxActiveLights = 8; // WebGL: світло дороге, обмежуємо кількість
+
     AudioSource fireAudio;
 
     void Awake()
@@ -42,6 +55,7 @@ public class FlammableVisuals : MonoBehaviour
 
         originalColors = new Color[renderers.Length];
         colorProps = new int[renderers.Length];
+        overlays = new Material[renderers.Length];
         for (int i = 0; i < renderers.Length; i++)
         {
             var mat = renderers[i].sharedMaterial;
@@ -51,6 +65,8 @@ public class FlammableVisuals : MonoBehaviour
 
         flammable.Extinguished += OnFireEnded;
         flammable.Charred += OnFireEnded;
+        flammable.Charred += PlaceSoot;
+        flickerSeed = Random.value * 100f;
     }
 
     void Start()
@@ -87,6 +103,19 @@ public class FlammableVisuals : MonoBehaviour
         if (!flammable) return;
         flammable.Extinguished -= OnFireEnded;
         flammable.Charred -= OnFireEnded;
+        flammable.Charred -= PlaceSoot;
+    }
+
+    void OnDisable()
+    {
+        // Вибух вимикає об'єкт — повертаємо "слот" світла
+        if (fireLight && fireLight.enabled) { fireLight.enabled = false; activeLights--; }
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetStatics()
+    {
+        activeLights = 0;
     }
 
     ParticleSystem Setup(ParticleSystem existing, ParticleSystem prefab)
@@ -161,18 +190,124 @@ public class FlammableVisuals : MonoBehaviour
             else if (fireAudio.volume <= 0f && fireAudio.isPlaying) fireAudio.Stop();
         }
 
+        UpdateLight(burning, intensity);
+
         float c = flammable.CharAmount;
+        if (c > 0.02f && !overlaysAdded) AddCharOverlays();
         if (Mathf.Abs(c - lastChar) > 0.01f)
         {
             lastChar = c;
             for (int i = 0; i < renderers.Length; i++)
             {
-                if (colorProps[i] == -1) continue; // шейдер без колірної властивості — не обвуглюємо
+                if (colorProps[i] == -1)
+                {
+                    if (overlays[i]) overlays[i].SetColor("_BaseColor", new Color(0.02f, 0.015f, 0.01f, c * 0.85f));
+                    continue;
+                }
                 renderers[i].GetPropertyBlock(mpb);
                 mpb.SetColor(colorProps[i], Color.Lerp(originalColors[i], flammable.material.charredColor, c));
                 renderers[i].SetPropertyBlock(mpb);
             }
         }
+    }
+
+    // ---------- Світло від вогню ----------
+
+    void UpdateLight(bool burning, float intensity)
+    {
+        bool want = burning && intensity > 0.05f;
+        if (want && !fireLight && activeLights < MaxActiveLights)
+        {
+            var go = new GameObject("FireLight");
+            go.transform.SetParent(transform, false);
+            fireLight = go.AddComponent<Light>();
+            fireLight.type = LightType.Point;
+            fireLight.color = lightColor;
+            fireLight.range = lightRange * sizeScale;
+            fireLight.shadows = LightShadows.None;
+            fireLight.enabled = false;
+        }
+        if (!fireLight) return;
+
+        if (want && !fireLight.enabled && activeLights < MaxActiveLights) { fireLight.enabled = true; activeLights++; }
+        else if (!want && fireLight.enabled) { fireLight.enabled = false; activeLights--; }
+
+        if (fireLight.enabled)
+        {
+            var wb = flammable.WorldBounds;
+            fireLight.transform.position = wb.center + Vector3.up * wb.extents.y;
+            float flicker = 0.75f + 0.5f * Mathf.PerlinNoise(Time.time * 8f, flickerSeed);
+            fireLight.intensity = lightIntensity * intensity * flicker;
+        }
+    }
+
+    // ---------- Обвуглення для будь-якого шейдера ----------
+
+    /// Для матеріалів без колірної властивості (Shader Graph з паків) не чіпаємо оригінал,
+    /// а додаємо зверху напівпрозорий чорний шар — він густішає зі згорянням.
+    void AddCharOverlays()
+    {
+        overlaysAdded = true;
+        var template = FireSystem.Instance ? FireSystem.Instance.charOverlay : null;
+        if (!template) return;
+
+        for (int i = 0; i < renderers.Length; i++)
+        {
+            if (colorProps[i] != -1) continue;
+            var r = renderers[i];
+            var inst = new Material(template);
+            inst.SetColor("_BaseColor", new Color(0.02f, 0.015f, 0.01f, 0f));
+            var mats = r.sharedMaterials;
+            System.Array.Resize(ref mats, mats.Length + 1);
+            mats[mats.Length - 1] = inst; // зайвий слот малює весь меш (останній submesh) ще раз
+            r.sharedMaterials = mats;
+            overlays[i] = inst;
+        }
+    }
+
+    // ---------- Кіптява ----------
+
+    void PlaceSoot(Flammable f)
+    {
+        if (sootPlaced) return;
+        sootPlaced = true;
+        var prefab = FireSystem.Instance ? FireSystem.Instance.sootDecal : null;
+        if (!prefab) return;
+
+        var wb = f.WorldBounds;
+        float size = Mathf.Max(wb.size.x, wb.size.z) * 1.8f + 0.3f;
+
+        // Пляма на поверхні під об'єктом (старт усередині власного колайдера — себе промінь не бачить)
+        var start = new Vector3(wb.center.x, wb.min.y + 0.05f, wb.center.z);
+        if (Physics.Raycast(start, Vector3.down, out var hit, 3f, ~0, QueryTriggerInteraction.Ignore))
+            SpawnSoot(prefab, hit, size);
+
+        // Пляма на найближчій стіні — кіптява повзе вгору
+        Vector3[] dirs = { Vector3.forward, Vector3.back, Vector3.left, Vector3.right };
+        float bestDist = float.MaxValue;
+        RaycastHit best = default;
+        foreach (var d in dirs)
+        {
+            float reach = Vector3.Scale(wb.extents, new Vector3(Mathf.Abs(d.x), 0, Mathf.Abs(d.z))).magnitude + 0.6f;
+            if (Physics.Raycast(wb.center, d, out var h, reach, ~0, QueryTriggerInteraction.Ignore)
+                && !h.rigidbody && !FireSystem.TryGet(h.collider, out _) && h.distance < bestDist)
+            {
+                bestDist = h.distance;
+                best = h;
+            }
+        }
+        if (bestDist < float.MaxValue)
+        {
+            best.point += Vector3.up * size * 0.35f;
+            SpawnSoot(prefab, best, size * 1.4f);
+        }
+    }
+
+    static void SpawnSoot(GameObject prefab, RaycastHit hit, float size)
+    {
+        var rot = Quaternion.FromToRotation(Vector3.up, hit.normal) * Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+        var go = Instantiate(prefab, hit.point + hit.normal * (0.005f + Random.value * 0.005f), rot);
+        go.transform.localScale = Vector3.one * size;
     }
 
     /// Шукає колірну властивість, яку реально має шейдер (URP Lit, Standard, Shader Graph з паків)

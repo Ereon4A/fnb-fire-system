@@ -211,6 +211,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &48020316
 MonoBehaviour:
@@ -344,6 +347,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &175468898
 MonoBehaviour:
@@ -466,6 +472,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &181351623
 MonoBehaviour:
@@ -689,6 +698,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &251512741
 MonoBehaviour:
@@ -733,6 +745,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &284738718
 MonoBehaviour:
@@ -1241,6 +1256,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &409372474
 MonoBehaviour:
@@ -2026,6 +2044,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &606564796
 MonoBehaviour:
@@ -2118,6 +2139,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &615621593
 MonoBehaviour:
@@ -2162,6 +2186,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &633973562
 MonoBehaviour:
@@ -2232,6 +2259,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &637932954
 MonoBehaviour:
@@ -2545,6 +2575,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &675957742
 MonoBehaviour:
@@ -2599,6 +2632,8 @@ MonoBehaviour:
   explosionVfx: {fileID: 6930606083263367984, guid: 232710850a48f9d48bcf2dd125296a75, type: 3}
   waterVfx: {fileID: 2334077048756000263, guid: 540c092f71fc3324fa192fc6e3519def, type: 3}
   foamVfx: {fileID: 6167947719691964319, guid: 79030e0db21278a478bde080d07ee880, type: 3}
+  sootDecal: {fileID: 3695929334982832804, guid: 6351dcbe8bf591a488b5a2aad3e266f1, type: 3}
+  charOverlay: {fileID: 2100000, guid: f311faccca4787a4da60daedb129770b, type: 2}
   explosionClip: {fileID: 0}
   fireLoopClip: {fileID: 0}
   hoseLoopClip: {fileID: 0}
@@ -2878,6 +2913,9 @@ MonoBehaviour:
   smokeRate: 8
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!1001 &826467512
 PrefabInstance:
@@ -3056,6 +3094,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &866016914
 MonoBehaviour:
@@ -3163,6 +3204,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &867018208
 MonoBehaviour:
@@ -3207,6 +3251,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &905767853
 MonoBehaviour:
@@ -3244,7 +3291,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2784075109580583235, guid: 11e41fba02e6d28459e8104ef84bcb1a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -1.900391
+      value: 2.276
       objectReference: {fileID: 0}
     - target: {fileID: 2784075109580583235, guid: 11e41fba02e6d28459e8104ef84bcb1a, type: 3}
       propertyPath: m_LocalPosition.y
@@ -3332,6 +3379,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &927023652
 MonoBehaviour:
@@ -3424,6 +3474,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &957124567
 MonoBehaviour:
@@ -3657,6 +3710,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &1039204265
 MonoBehaviour:
@@ -3896,6 +3952,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &1158464732
 MonoBehaviour:
@@ -4050,6 +4109,7 @@ Transform:
   - {fileID: 1847362454}
   - {fileID: 443181602}
   - {fileID: 478181307}
+  - {fileID: 1458734995}
   m_Father: {fileID: 1978176688}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1192142460 stripped
@@ -4081,6 +4141,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &1192142463
 MonoBehaviour:
@@ -4355,6 +4418,9 @@ MonoBehaviour:
   smokeRate: 8
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!1001 &1217223120
 PrefabInstance:
@@ -4594,6 +4660,118 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 615621592}
   m_SourcePrefab: {fileID: 100100000, guid: ed4f5ebf9794b520aa2f204f92765681, type: 3}
+--- !u!1 &1458734994
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1458734995}
+  - component: {fileID: 1458734998}
+  - component: {fileID: 1458734997}
+  - component: {fileID: 1458734996}
+  m_Layer: 0
+  m_Name: Roof
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1458734995
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1458734994}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0, y: 2.85, z: 0}
+  m_LocalScale: {x: 6.2, y: 0.1, z: 5.2}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1186215948}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &1458734996
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1458734994}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 1, y: 1, z: 1}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!23 &1458734997
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1458734994}
+  m_Enabled: 1
+  m_CastShadows: 1
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: d8d9af7536137d441b03aee746ba5973, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!33 &1458734998
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1458734994}
+  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
 --- !u!1001 &1487567617
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -4749,6 +4927,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &1519228342
 MonoBehaviour:
@@ -4912,6 +5093,9 @@ MonoBehaviour:
   smokeRate: 8
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!54 &1531513386
 Rigidbody:
@@ -5009,6 +5193,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &1549278912
 MonoBehaviour:
@@ -5199,6 +5386,9 @@ MonoBehaviour:
   smokeRate: 8
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!1001 &1671872684
 PrefabInstance:
@@ -5310,6 +5500,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &1728208916
 MonoBehaviour:
@@ -5449,6 +5642,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &1761082760
 MonoBehaviour:
@@ -5639,6 +5835,9 @@ MonoBehaviour:
   smokeRate: 8
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!1 &1788845577
 GameObject:
@@ -5781,6 +5980,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &1800812143
 MonoBehaviour:
@@ -6115,6 +6317,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &1943691073
 MonoBehaviour:
@@ -6159,6 +6364,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &1949126492
 MonoBehaviour:
@@ -6203,6 +6411,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &1952350070
 MonoBehaviour:
@@ -6247,6 +6458,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &1969591847
 MonoBehaviour:
@@ -6459,6 +6673,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &1999425372
 MonoBehaviour:
@@ -6503,6 +6720,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &2025960391
 MonoBehaviour:
@@ -6547,6 +6767,9 @@ MonoBehaviour:
   smokeRate: 10
   steamRate: 25
   smokeAfterFire: 4
+  lightIntensity: 3
+  lightRange: 3.5
+  lightColor: {r: 1, g: 0.55, b: 0.2, a: 1}
   renderers: []
 --- !u!114 &2070271196
 MonoBehaviour:
