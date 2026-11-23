@@ -12,12 +12,20 @@ public class DebugFireTool : MonoBehaviour
 
     Flammable target;
 
+    void Awake()
+    {
+        // У білді панель схована за замовчуванням (I — показати)
+        if (!Application.isEditor) showInfo = false;
+    }
+
     void Update()
     {
         var mouse = Mouse.current;
         var kb = Keyboard.current;
         if (mouse == null || kb == null) return;
         if (!cam) cam = Camera.main;
+
+        if (kb.iKey.wasPressedThisFrame) showInfo = !showInfo;
 
         target = null;
         Ray ray = cam.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
@@ -31,16 +39,15 @@ public class DebugFireTool : MonoBehaviour
 
     void OnGUI()
     {
-        if (!showInfo) return;
-        GUI.Label(new Rect(Screen.width / 2f - 5, Screen.height / 2f - 10, 20, 20), "+");
-        if (!target) return;
+        GUI.Label(new Rect(Screen.width / 2f - 5, Screen.height / 2f - 10, 20, 20), "+"); // приціл — завжди
+        if (!showInfo || !target) return;
         string info =
             $"{target.name} [{target.material.name}]\n" +
-            $"State: {target.State}\n" +
-            $"Temp: {target.Temperature:0}°  (ignite {target.material.ignitionTemperature:0}" +
-            (target.material.explosive ? $", boom {target.material.explosionTemperature:0})" : ")") + "\n" +
-            $"Wet: {target.Wetness:0.00}   Fuel: {target.FuelLeft:0.0}/{target.material.fuel:0}\n" +
-            $"Burning objects: {FireSystem.BurningCount}";
+            $"Стан: {target.State}\n" +
+            $"Темп.: {target.Temperature:0}°  (займання {target.material.ignitionTemperature:0}" +
+            (target.material.explosive ? $", вибух {target.material.explosionTemperature:0})" : ")") + "\n" +
+            $"Вологість: {target.Wetness:0.00}   Паливо: {target.FuelLeft:0.0}/{target.material.fuel:0}\n" +
+            $"Горить об'єктів: {FireSystem.BurningCount}";
         GUI.Box(new Rect(10, 10, 320, 95), GUIContent.none);
         GUI.Label(new Rect(18, 14, 310, 90), info);
     }

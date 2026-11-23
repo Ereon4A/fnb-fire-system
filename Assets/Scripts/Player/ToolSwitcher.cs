@@ -47,8 +47,8 @@ public class ToolSwitcher : MonoBehaviour
             fontSize = Mathf.RoundToInt(Screen.height * 0.022f),
             alignment = TextAnchor.LowerRight
         };
-        string a = Current == 0 ? "<b>[1] HOSE</b>" : "[1] Hose";
-        string b = Current == 1 ? "<b>[2] EXTINGUISHER</b>" : "[2] Extinguisher";
+        string a = Current == 0 ? "<b>[1] ШЛАНГ</b>" : "[1] Шланг";
+        string b = Current == 1 ? "<b>[2] ВОГНЕГАСНИК</b>" : "[2] Вогнегасник";
         style.richText = true;
         GUI.Label(new Rect(0, 0, Screen.width - 20, Screen.height - 20), $"{a}    {b}", style);
     }

@@ -123,7 +123,7 @@ public class PlayerFire : MonoBehaviour
             alignment = TextAnchor.MiddleCenter,
             fontStyle = FontStyle.Bold
         };
-        string text = IsRolling ? "ROLLING!" : "YOU'RE ON FIRE!  Hold Ctrl — stop, drop & roll";
+        string text = IsRolling ? "КОТИСЯ!" : "ТИ ГОРИШ!  Тримай Ctrl — впади й покотися";
         GUI.Label(new Rect(0, Screen.height * 0.75f, Screen.width, Screen.height * 0.1f), text, style);
     }
 }
