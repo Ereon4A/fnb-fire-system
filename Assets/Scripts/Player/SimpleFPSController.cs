@@ -20,6 +20,10 @@ public class SimpleFPSController : MonoBehaviour
     public float SpeedMultiplier { get; set; } = 1f;
     /// Нахил камери по Z (перекат) і зміщення по висоті — керує PlayerFire
     public float CameraRoll { get; set; }
+
+    [Tooltip("Дельта миші за кадр (пікселі), більша за яку вважається збоєм браузера і ігнорується")]
+    [SerializeField] float maxLookDelta = 500f;
+    int ignoreLookFrames;
     public float CameraHeightOffset { get; set; }
 
     CharacterController cc;
@@ -72,12 +76,19 @@ public class SimpleFPSController : MonoBehaviour
         {
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
+            ignoreLookFrames = 3; // браузер у момент захоплення курсора віддає "стрибок" дельти
         }
 
         // Огляд
         if (Cursor.lockState == CursorLockMode.Locked)
         {
-            Vector2 look = mouse.delta.ReadValue() * mouseSensitivity;
+            Vector2 raw = mouse.delta.ReadValue();
+            // У Web-збірці браузер іноді віддає поодинокий кадр з величезною дельтою миші
+            // (pointer lock у Chrome) — камеру різко розвертає, а предмет у руках змітає все довкола.
+            // Такі стрибки відкидаємо: навіть дуже швидкий ривок мишею рідко дає більше ~400–500 пікселів за кадр.
+            if (ignoreLookFrames > 0) { ignoreLookFrames--; raw = Vector2.zero; }
+            else if (Mathf.Abs(raw.x) > maxLookDelta || Mathf.Abs(raw.y) > maxLookDelta) raw = Vector2.zero;
+            Vector2 look = raw * mouseSensitivity;
             transform.Rotate(0f, look.x, 0f);
             pitch = Mathf.Clamp(pitch - look.y, -85f, 85f);
         }
