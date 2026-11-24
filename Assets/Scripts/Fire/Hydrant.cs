@@ -203,14 +203,14 @@ public class Hydrant : MonoBehaviour
     [Tooltip("Швидкість вентиля (частка за секунду), за якої скрип на повну")]
     public float valveSoundFullSpeed = 0.15f;
     AudioSource valveAudio;
-    float lastValve, valveSpeed;
+    float lastValve, valveSpeed, valveSilence;
 
     void UpdateValveAudio(float dt)
     {
         if (dt <= 0f) return;
         float v = Mathf.Abs(Valve - lastValve) / dt;
         lastValve = Valve;
-        valveSpeed = Mathf.Lerp(valveSpeed, v, dt * 10f);
+        valveSpeed = Mathf.Lerp(valveSpeed, v, dt * 5f); // згладжено: між кліками швидкість не падає до нуля миттєво
         var fs = FireSystem.Instance;
         if (!valveAudio)
         {
@@ -224,9 +224,23 @@ public class Hydrant : MonoBehaviour
             valveAudio.maxDistance = 20f;
             valveAudio.rolloffMode = AudioRolloffMode.Linear;
         }
+        // Луп грає безперервно, поки вентиль крутять, а між натисканнями лише стихає — НЕ зупиняється.
+        // Раніше на кожній паузі між кліками гучність падала до нуля → Stop, а наступний клік — Play
+        // з початку, і при частому клацанні звук безкінечно "перезапускався"
         float k = Mathf.Clamp01(valveSpeed / valveSoundFullSpeed);
-        FireAudio.Drive(valveAudio, k > 0.05f ? 0.25f + 0.55f * k : 0f, 0.06f, 0.25f);
-        valveAudio.pitch = 0.85f + 0.3f * k;
+        float target = k > 0.03f ? 0.3f + 0.5f * k : 0f;
+        if (target > 0f && !valveAudio.isPlaying)
+        {
+            valveAudio.volume = 0f;
+            valveAudio.Play();
+        }
+        float rate = target > valveAudio.volume ? 1f / 0.06f : 1f / 0.4f;
+        valveAudio.volume = Mathf.MoveTowards(valveAudio.volume, target, rate * dt);
+        // Зупиняємо лише після довгої тиші — тоді наступне прокручування почнеться наново, і це природно
+        valveSilence = valveAudio.volume <= 0.001f ? valveSilence + dt : 0f;
+        if (valveSilence > 1.5f && valveAudio.isPlaying) valveAudio.Stop();
+        // Висота тону теж плавна, інакше вона "стрибає" з кожним кліком
+        valveAudio.pitch = Mathf.Lerp(valveAudio.pitch, 0.85f + 0.3f * k, dt * 4f);
     }
 
     AudioSource geyserAudio;

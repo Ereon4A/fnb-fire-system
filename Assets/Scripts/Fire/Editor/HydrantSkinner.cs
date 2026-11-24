@@ -15,7 +15,7 @@ public static class HydrantSkinner
     {
         var model = Selection.activeGameObject;
         Transform ours = null;
-        foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include))
             if (t.name == "Hydrant" && t.Find("Outlet")) { ours = t; break; }
         if (!ours) { EditorUtility.DisplayDialog("Hydrant", "Не знайшов наш Hydrant з дочірнім Outlet.", "OK"); return; }
         if (!model || model.transform == ours || (model.transform.IsChildOf(ours) && model.name != "PackModel"))

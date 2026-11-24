@@ -17,6 +17,8 @@ public static class SoundAssigner
         ("doorBreakClip", "door_break"),
         ("axeSwingClip", "axe_swing"),
         ("valveClip", "valve_squeak"),
+        ("steamLoopClip", "steam_loop"),
+        ("extinguishClip", "extinguish"),
     };
 
     [MenuItem("Tools/Fire/Assign Sounds")]
@@ -28,12 +30,9 @@ public static class SoundAssigner
         int n = 0;
         foreach (var (field, file) in Map)
         {
-            AudioClip clip = null;
-            foreach (var guid in AssetDatabase.FindAssets(file + " t:AudioClip", new[] { "Assets/Audio" }))
-            {
-                var p = AssetDatabase.GUIDToAssetPath(guid);
-                if (System.IO.Path.GetFileNameWithoutExtension(p) == file) { clip = AssetDatabase.LoadAssetAtPath<AudioClip>(p); break; }
-            }
+            // Беремо саме оброблений .wav у корені Assets/Audio: поруч можуть лежати сирі завантаження
+            // з тією ж назвою (foam_loop.mp3, downloaded/...) — їх не чіпаємо
+            var clip = AssetDatabase.LoadAssetAtPath<AudioClip>($"Assets/Audio/{file}.wav");
             var prop = so.FindProperty(field);
             if (clip && prop != null) { prop.objectReferenceValue = clip; n++; }
             else Debug.LogWarning($"Звук '{file}' для поля {field} не знайдено в Assets/Audio");

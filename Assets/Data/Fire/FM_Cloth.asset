@@ -16,7 +16,7 @@ MonoBehaviour:
   maxTemperature: 800
   heatAbsorption: 2
   coolingFactor: 0.05
-  fuel: 6
+  fuel: 15
   heatOutput: 120
   spreadRadius: 1.5
   selfHeating: 80

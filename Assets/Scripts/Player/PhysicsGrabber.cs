@@ -111,6 +111,7 @@ public class PhysicsGrabber : MonoBehaviour
 
     void OnGUI()
     {
+        if (GameHUD.ResultShown) return; // підказки взаємодії не лізуть на екран результату
         if (Time.time < refilledUntil)
         {
             var ok = new GUIStyle(GUI.skin.label)

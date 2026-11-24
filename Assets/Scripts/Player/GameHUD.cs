@@ -14,7 +14,9 @@ public class GameHUD : MonoBehaviour
     float shownAt;
 
     // Результат: пожежа почалась → нічого не горить N секунд і плиту вимкнено → перемога
-    bool fireStarted, won;
+    bool fireStarted, won, burnedDown;
+    public static bool ResultShown { get; private set; }
+    int extinguishedByPlayer; // скільки вогнищ у будинку згасили (а не "догоріло само")
     float fireStartTime, calmSince = -1f, winTime;
     int savedPercent;
     bool stoveStillOn;
@@ -25,17 +27,26 @@ public class GameHUD : MonoBehaviour
 
     void Start()
     {
+        ResultShown = false; // R перезавантажує сцену — статичне поле треба скинути
         show = showOnStart && !seenOnce;
         seenOnce = true;
         shownAt = Time.unscaledTime;
         stoves = FindObjectsByType<StoveBurner>(FindObjectsInactive.Exclude);
+        // Extinguished — це саме гасіння (температура впала нижче займання, а паливо ще є).
+        // Догоріле дотла дає Charred, тож пожежа, що просто вигоріла, перемогою не рахується
+        foreach (var f in FireSystem.All)
+            if (f && !f.GetComponent<OutdoorProp>() && !f.GetComponent<PlayerFire>())
+                f.Extinguished += _ => extinguishedByPlayer++;
     }
 
     void UpdateOutcome()
     {
         if (won) return;
         int burning = FireSystem.BurningCount;
-        if (!fireStarted && burning > 0) { fireStarted = true; fireStartTime = Time.time; }
+        // Виклик починається з пожежі в будинку; підпалена гравцем лавка на вулиці — не привід
+        if (!fireStarted && burning > 0)
+            foreach (var f in FireSystem.All)
+                if (f && f.IsBurning && !f.GetComponent<OutdoorProp>()) { fireStarted = true; fireStartTime = Time.time; break; }
         if (!fireStarted) return;
 
         stoveStillOn = false;
@@ -43,18 +54,38 @@ public class GameHUD : MonoBehaviour
 
         if (burning > 0) { calmSince = -1f; return; }
         if (calmSince < 0f) calmSince = Time.time;
-        if (stoveStillOn || Time.time - calmSince < 4f) return;
+        if (Time.time - calmSince < 4f) return;
+
+        // Програш: вогонь згас сам (гравець нічого не загасив) або від будинку майже нічого не лишилось.
+        // Тоді нагадування про плиту на згарищі звучить як знущання — одразу показуємо результат.
+        // Плиту треба вимкнути, лише коли будинок справді врятовано
+        savedPercent = SavedPercent();
+        lost = extinguishedByPlayer == 0 || savedPercent < LoseBelow;
+        if (stoveStillOn && !lost) return;
 
         won = true;
+        ResultShown = true;
+        burnedDown = lost;
         winTime = Time.time - fireStartTime;
-        int total = 0, saved = 0;
+    }
+
+    const int LoseBelow = 25; // менше чверті будинку вціліло — це не "загашено", а "вигоріло"
+    bool lost;
+
+    /// Врятовано = скільки "матеріалу" будинку вціліло:
+    ///  • частково обгоріле рахується частково (стільниця, що прогоріла на 90%, — це не "врятована");
+    ///  • великі речі важать більше за дрібні (диван ≠ рушник) — вага за розміром предмета
+    static int SavedPercent()
+    {
+        float total = 0f, saved = 0f;
         foreach (var f in FireSystem.All)
         {
-            if (!f.material || !f.material.CanBurn || f.GetComponent<PlayerFire>()) continue;
-            total++;
-            if (f.State != FireState.Charred) saved++;
+            if (!f || !f.material || !f.material.CanBurn || f.GetComponent<PlayerFire>() || f.GetComponent<OutdoorProp>()) continue;
+            float weight = Mathf.Max(0.2f, f.WorldBounds.size.magnitude);
+            total += weight;
+            saved += weight * (1f - f.CharAmount);
         }
-        savedPercent = total > 0 ? Mathf.RoundToInt(100f * saved / total) : 100;
+        return total > 0f ? Mathf.RoundToInt(100f * saved / total) : 100;
     }
 
     void Update()
@@ -96,7 +127,7 @@ public class GameHUD : MonoBehaviour
         if (!won)
         {
             // Вогонь загашено, але плита гріє далі — підказка, чому перемоги ще немає
-            if (calmSince >= 0f && stoveStillOn)
+            if (calmSince >= 0f && stoveStillOn && !lost && Time.time - calmSince >= 4f)
                 GUI.Label(new Rect(0, h * 0.2f, Screen.width, h * 0.05f), "<color=#FF9966>Плита досі увімкнена! Вимкни її (E)</color>", style);
             return;
         }
@@ -106,9 +137,12 @@ public class GameHUD : MonoBehaviour
         GUI.color = Color.white;
 
         var title = new GUIStyle(style) { fontSize = Mathf.RoundToInt(h * 0.06f) };
-        GUI.Label(new Rect(0, h * 0.32f, Screen.width, h * 0.09f), "<color=#7CFC7C>ПОЖЕЖУ ЗАГАШЕНО!</color>", title);
+        GUI.Label(new Rect(0, h * 0.32f, Screen.width, h * 0.09f),
+            burnedDown ? "<color=#FF5A3C>БУДИНОК ВИГОРІВ</color>" : "<color=#7CFC7C>ПОЖЕЖУ ЗАГАШЕНО!</color>", title);
         int m = (int)(winTime / 60f), sec = (int)(winTime % 60f);
-        string verdict = savedPercent >= 80 ? "Ідеальна робота!" : savedPercent >= 50 ? "Непогано, але кухні дісталося." : "Ну... будинок стоїть.";
+        string verdict = burnedDown
+            ? (extinguishedByPlayer == 0 ? "Вогонь згас сам — рятувати вже не було чого." : "Запізно — від будинку майже нічого не лишилось.")
+            : savedPercent >= 80 ? "Ідеальна робота!" : savedPercent >= 50 ? "Непогано, але кухні дісталося." : "Ну... будинок стоїть.";
         GUI.Label(new Rect(0, h * 0.41f, Screen.width, h * 0.05f), $"Час: {m}:{sec:00}    Врятовано: {savedPercent}%    {verdict}", style);
         var small = new GUIStyle(style) { fontStyle = FontStyle.Normal, fontSize = Mathf.RoundToInt(h * 0.02f) };
         GUI.Label(new Rect(0, h * 0.47f, Screen.width, h * 0.05f), "R — ще раз", small);

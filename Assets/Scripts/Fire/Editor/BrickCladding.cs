@@ -20,7 +20,7 @@ public static class BrickCladding
 
         var walls = new List<Renderer>();
         Transform room = null;
-        foreach (var r in Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None))
+        foreach (var r in Object.FindObjectsByType<Renderer>())
             if (r.name.StartsWith("Wall_") && r.transform.parent && r.transform.parent.name == "Room")
             { walls.Add(r); room = r.transform.parent; }
         if (walls.Count == 0) { EditorUtility.DisplayDialog("Bricks", "Не знайшов стіни Wall_* у Kitchen/Room.", "OK"); return; }
@@ -91,7 +91,7 @@ public static class BrickCladding
 
         // Зовнішня рамка дверей — на поверхню цегли, а не всередину неї
         if (!float.IsNaN(frontPlane))
-            foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsSortMode.None))
+            foreach (var t in Object.FindObjectsByType<Transform>())
             {
                 if (!t.name.StartsWith("Frame_") || !t.name.EndsWith("_Out") || !t.TryGetComponent(out Renderer fr)) continue;
                 var fb = fr.bounds;

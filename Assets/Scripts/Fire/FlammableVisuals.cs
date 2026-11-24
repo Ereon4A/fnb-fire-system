@@ -50,10 +50,16 @@ public class FlammableVisuals : MonoBehaviour
     const int MaxActiveLights = 8; // WebGL: світло дороге, обмежуємо кількість
 
     AudioSource fireAudio;
+    AudioSource steamAudio; // шипіння, поки вода/піна б'є в гаряче
+
+    Transform fireAnchor;
+    // Додаткові точки вогню (дах: по одній на кожному скаті) — кожна зі своїм ефектом
+    readonly System.Collections.Generic.List<(PackFire fire, Transform at)> extraFires = new System.Collections.Generic.List<(PackFire, Transform)>();
 
     void Awake()
     {
         flammable = GetComponent<Flammable>();
+        fireAnchor = transform.Find("FireAnchor");
         mpb = new MaterialPropertyBlock();
 
         if (renderers == null || renderers.Length == 0)
@@ -209,6 +215,7 @@ public class FlammableVisuals : MonoBehaviour
         SetRate(smoke, smokeTarget);
 
         SetRate(steam, flammable.IsSteaming ? steamRate * sizeScale : 0f);
+        UpdateSteamAudio();
 
         if (fireAudio)
         {
@@ -254,13 +261,26 @@ public class FlammableVisuals : MonoBehaviour
         float h = Mathf.Max(0.05f, wb.size.y * TopPortion);
         // Пак розрахований на вогнище ~0.5×0.5 м — більші предмети отримують більше частинок
         float area = Mathf.Clamp(wb.size.x * wb.size.z / 0.25f, 0.6f, 8f);
-        packFire = PackFire.Create(prefab, transform, new Vector3(wb.size.x * 0.85f, h, wb.size.z * 0.85f), area);
+        // FireAnchor задає зону вогню своїм масштабом (дах: смуга вздовж гребеня, а не коробка на весь скат)
+        Vector3 box = fireAnchor ? fireAnchor.lossyScale : new Vector3(wb.size.x * 0.85f, h, wb.size.z * 0.85f);
+        packFire = PackFire.Create(prefab, transform, box, area);
+        if (fireAnchor)
+            foreach (Transform c in transform)
+                if (c != fireAnchor && c.name == "FireAnchor")
+                    extraFires.Add((PackFire.Create(prefab, transform, c.lossyScale, area), c));
         PlacePackFire();
     }
 
     void PlacePackFire()
     {
         if (packFire == null) return;
+        // Похилі поверхні (скати даху) задають точку полум'я самі — верх AABB там висить над дошкою
+        if (fireAnchor)
+        {
+            packFire.Place(fireAnchor.position);
+            foreach (var (fire, at) in extraFires) fire.Place(at.position);
+            return;
+        }
         var wb = flammable.WorldBounds;
         // Keep-режим (Hun0FX): ефект росте від своєї основи вгору — ставимо основу на верхню поверхню.
         // Box-режим: коробка-емітер всередині верхньої третини предмета.
@@ -274,6 +294,7 @@ public class FlammableVisuals : MonoBehaviour
         if (packFire == null) return;
         PlacePackFire();
         packFire.SetIntensity(burning ? 0.35f + 0.65f * intensity : 0f);
+        foreach (var (fire, _) in extraFires) fire.SetIntensity(burning ? 0.35f + 0.65f * intensity : 0f);
     }
 
     // ---------- Світло від вогню ----------
@@ -389,7 +410,36 @@ public class FlammableVisuals : MonoBehaviour
         return -1;
     }
 
-    void OnFireEnded(Flammable f) { smoldering = false; smokeUntil = Time.time + smokeAfterFire; }
+    void OnFireEnded(Flammable f)
+    {
+        smoldering = false;
+        smokeUntil = Time.time + smokeAfterFire;
+        // Згасло саме гасінням (а не догоріло) — фінальне "пшшш"
+        var fs = FireSystem.Instance;
+        if (fs) FireAudio.PlayAt(fs.extinguishClip, flammable.WorldBounds.center, 0.8f, 0.12f);
+    }
+
+    void UpdateSteamAudio()
+    {
+        bool want = flammable.IsSteaming;
+        if (!steamAudio)
+        {
+            var fs = FireSystem.Instance;
+            if (!want || !fs || !fs.steamLoopClip) return;
+            steamAudio = gameObject.AddComponent<AudioSource>();
+            steamAudio.clip = fs.steamLoopClip;
+            steamAudio.loop = true;
+            steamAudio.playOnAwake = false;
+            steamAudio.spatialBlend = 1f;
+            steamAudio.minDistance = 1.5f;
+            steamAudio.maxDistance = 20f;
+            steamAudio.rolloffMode = AudioRolloffMode.Linear;
+            steamAudio.pitch = Random.Range(0.92f, 1.08f); // кілька предметів одночасно не зливаються в унісон
+        }
+        // Що гарячіше — то гучніше шипить
+        float k = Mathf.InverseLerp(100f, 500f, flammable.Temperature);
+        FireAudio.Drive(steamAudio, want ? 0.35f + 0.5f * k : 0f, 0.05f, 0.4f);
+    }
 
     // Згоріле ще довго тліє — тонкі цівки диму, як у трейлері
     void OnCharred(Flammable f) { smoldering = true; smokeUntil = Time.time + smolderTime; }

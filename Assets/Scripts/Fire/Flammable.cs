@@ -31,11 +31,12 @@ public class Flammable : MonoBehaviour
     /// Негорючі (метал) не згорають, але вкриваються кіптявою від сильного нагріву.
     public float CharAmount => material.CanBurn
         ? 1f - FuelLeft / material.fuel
-        : Mathf.InverseLerp(150f, 600f, PeakTemperature) * 0.8f;
+        : Mathf.InverseLerp(60f, 350f, PeakTemperature) * 0.8f; // кіптява сідає вже від помірного жару сусіднього вогню
 
     public event Action<Flammable> Ignited, Extinguished, Charred, Exploded;
 
     float pendingHeat;
+    OutdoorProp outdoor;
     float steamUntil;
 
     void Awake()
@@ -48,6 +49,7 @@ public class Flammable : MonoBehaviour
         }
         Colliders = GetComponentsInChildren<Collider>();
         FuelLeft = material.fuel;
+        outdoor = GetComponent<OutdoorProp>();
     }
 
     void OnEnable() { if (material) FireSystem.Register(this); }
@@ -73,6 +75,7 @@ public class Flammable : MonoBehaviour
 
     public void AddHeat(float amount)
     {
+        if (outdoor && outdoor.Locked) return; // сусідній будинок / завод — ще не час
         if (State != FireState.Charred) pendingHeat += amount;
     }
 
@@ -98,6 +101,7 @@ public class Flammable : MonoBehaviour
     public void ApplyFoam(float amount)
     {
         if (State == FireState.Charred || amount <= 0f) return;
+        if (Temperature > 100f) steamUntil = Time.time + 0.5f; // піна на гарячому теж шипить і парує
         Temperature = Mathf.Max(FireSystem.AmbientTemperature, Temperature - material.waterCooling * 2f * amount);
         Wetness = Mathf.Min(material.maxWetness, Wetness + amount * 0.5f);
     }
@@ -107,6 +111,14 @@ public class Flammable : MonoBehaviour
     {
         if (State == FireState.Charred || degrees <= 0f) return;
         Temperature = Mathf.Max(FireSystem.AmbientTemperature, Temperature - degrees);
+    }
+
+    /// Перезібрати колайдери (частину об'єкта відірвало вибухом — вона більше не "він")
+    public void RefreshColliders()
+    {
+        FireSystem.Unregister(this);
+        Colliders = GetComponentsInChildren<Collider>();
+        if (isActiveAndEnabled && material) FireSystem.Register(this);
     }
 
     public void Ignite()

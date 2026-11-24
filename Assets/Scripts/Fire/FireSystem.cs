@@ -82,6 +82,10 @@ public class FireSystem : MonoBehaviour
     public AudioClip doorBreakClip;
     public AudioClip axeSwingClip;
     public AudioClip valveClip;
+    [Tooltip("Шипіння, коли вода/піна б'є в гаряче (луп)")]
+    public AudioClip steamLoopClip;
+    [Tooltip("Разове \"пшшш\", коли полум'я згасло")]
+    public AudioClip extinguishClip;
 
     /// Позиція і радіус вибуху — для трясіння камери та інших реакцій
     public static event System.Action<Vector3, float> ExplosionHappened;
