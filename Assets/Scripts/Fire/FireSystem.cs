@@ -33,11 +33,38 @@ public class FireSystem : MonoBehaviour
     [Header("Default VFX (заповнює Tools/Fire/Create VFX Prefabs)")]
     [Tooltip("Префаб вогню з паку (кілька систем частинок). Якщо заданий — використовується замість fireVfx")]
     public GameObject fireVfxPrefab;
+    [Tooltip("Множник розміру для авторських паків (Hun0FX): 1 — вогонь завширшки з предмет")]
+    [Range(0.3f, 3f)] public float packFireSize = 1f;
     public ParticleSystem fireVfx;
     public ParticleSystem smokeVfx;
+    [Tooltip("Матеріал диму з паку (напр. Hun0FX M_Smoke_14). Якщо заданий — наш дим і пара малюються ним")]
+    public Material packSmokeMaterial;
+    [Tooltip("Розмір фліпбука в текстурі диму паку (Hun0FX: 4×4)")]
+    public Vector2Int packSmokeTiles = new Vector2Int(4, 4);
     public ParticleSystem steamVfx;
     public GameObject explosionVfx;
     public ParticleSystem waterVfx;
+    [Header("Вода з паку (NamuFX) — вигляд з паку, поведінка наша")]
+    [Tooltip("Префаб паку, з якого беремо вигляд крапель струменя (напр. Water_Splash_A)")]
+    public GameObject packWaterPrefab;
+    [Tooltip("Назва системи частинок у префабі паку, що стане краплями струменя")]
+    public string packWaterDroplets = "particles";
+    [Range(0.2f, 3f)] public float packWaterSize = 0.6f;
+    [Tooltip("Довжина сліду кожної краплі, с (лише якщо система з паку має Trails, як stream_up)")]
+    [Range(0.03f, 0.6f)] public float packWaterTrail = 0.15f;
+    [Tooltip("Наскільки струмінь повертається разом з камерою: 0 — розлітається дугою, 30 — суцільний, ніби стоїш")]
+    [Range(0f, 40f)] public float packWaterStiffness = 20f;
+    [Tooltip("Бризки в точці влучання (напр. Water_Splash_A або Hit_01)")]
+    public GameObject packSplashPrefab;
+    [Range(0.05f, 1.5f)] public float packSplashScale = 0.3f;
+    [Header("Піна")]
+    [Tooltip("Піна як у трейлері: білі low-poly кульки, що налипають і нагромаджуються. Вимкни — буде старий/паковий вигляд")]
+    public bool cartoonFoam = true;
+    [Tooltip("Матеріал пухнастих клубів піни (напр. Hun0FX M_Smoke_14 — той самий мультяшний дим, але білий)")]
+    public Material packFoamMaterial;
+    [Tooltip("Бризки піни в точці влучання (напр. NamuFX Bubbles_Burst або Water_Splash_B)")]
+    public GameObject packFoamSplashPrefab;
+    [Range(0.05f, 1.5f)] public float packFoamSplashScale = 0.25f;
     public ParticleSystem foamVfx;
     [Tooltip("Пляма кіптяви, що лишається після згорілого об'єкта")]
     public GameObject sootDecal;
@@ -51,6 +78,8 @@ public class FireSystem : MonoBehaviour
     public AudioClip fireLoopClip;
     public AudioClip hoseLoopClip;
     public AudioClip foamLoopClip;
+    public AudioClip axeHitClip;
+    public AudioClip doorBreakClip;
 
     /// Позиція і радіус вибуху — для трясіння камери та інших реакцій
     public static event System.Action<Vector3, float> ExplosionHappened;

@@ -20,6 +20,9 @@ public class PhysicsGrabber : MonoBehaviour
     string prompt;
     FireExtinguisher extinguisher;
     float refilledUntil;
+    string flashText;
+
+    void Flash(string text) { if (string.IsNullOrEmpty(text)) return; flashText = text; refilledUntil = Time.time + 1.5f; }
 
     void Awake() => extinguisher = GetComponent<FireExtinguisher>();
 
@@ -36,6 +39,7 @@ public class PhysicsGrabber : MonoBehaviour
         if (Held && !Held.gameObject.activeInHierarchy) { Held = null; return; } // вибухнув у руках
 
         UpdatePrompt();
+        if (HandleHydrant(kb)) return;
 
         if (kb.eKey.wasPressedThisFrame)
         {
@@ -57,6 +61,31 @@ public class PhysicsGrabber : MonoBehaviour
         Held.angularVelocity = Vector3.Lerp(Held.angularVelocity, Vector3.zero, 0.2f);
     }
 
+    // ---------- Гідрант: E на муфті — під'єднати; швидко жати E / Q на гідранті — вентиль ----------
+
+    bool LookHydrant(out Hydrant hyd, out bool onLooseEnd, out bool onOutlet)
+    {
+        hyd = null; onLooseEnd = false; onOutlet = false;
+        if (Held) return false;
+        if (!Physics.Raycast(transform.position, transform.forward, out var hit, reach, grabMask, QueryTriggerInteraction.Ignore)) return false;
+        hyd = hit.collider.GetComponentInParent<Hydrant>();
+        if (!hyd) return false;
+        onLooseEnd = hyd.IsLooseEnd(hit.collider);
+        onOutlet = hyd.IsOutlet(hit.collider);
+        return true;
+    }
+
+    bool HandleHydrant(Keyboard kb)
+    {
+        bool e = kb.eKey.wasPressedThisFrame, q = kb.qKey.wasPressedThisFrame;
+        if (!(e || q) || !LookHydrant(out var hyd, out bool onEnd, out bool onOutlet)) return false;
+        if (onEnd) { if (e) Flash(hyd.Connect()); return e; }
+        if (onOutlet) { if (e) Flash(hyd.Disconnect()); return e; }
+        if (e) hyd.Press(1f);
+        if (q) hyd.Press(-1f);
+        return true;
+    }
+
     void UpdatePrompt()
     {
         prompt = null;
@@ -66,8 +95,18 @@ public class PhysicsGrabber : MonoBehaviour
         if (rb && !rb.isKinematic && rb.mass <= maxMass) { prompt = "E — взяти"; return; }
         var stove = hit.collider.GetComponentInParent<StoveBurner>();
         if (stove) { prompt = stove.isOn ? "E — вимкнути плиту" : "E — увімкнути плиту"; return; }
+        var hydrant = hit.collider.GetComponentInParent<Hydrant>();
+        if (hydrant)
+        {
+            prompt = hydrant.IsLooseEnd(hit.collider)
+                     ? (hydrant.Valve > hydrant.maxConnectValve ? "Тиск занадто сильний — спершу прикрути вентиль (Q на гідранті)" : "E — під'єднати шланг до гідранта")
+                   : hydrant.IsOutlet(hit.collider) ? "E — від'єднати шланг"
+                   : hydrant.Prompt();
+            return;
+        }
         var station = hit.collider.GetComponentInParent<RefillStation>();
-        if (station && extinguisher) prompt = extinguisher.IsFull ? "Вогнегасник повний" : "E — заправити вогнегасник";
+        // Підказка — лише коли вогнегасник у руках і є що заправляти
+        if (station && extinguisher && extinguisher.enabled && !extinguisher.IsFull) prompt = "E — заправити вогнегасник";
     }
 
     void OnGUI()
@@ -80,7 +119,7 @@ public class PhysicsGrabber : MonoBehaviour
                 fontStyle = FontStyle.Bold,
                 alignment = TextAnchor.MiddleCenter
             };
-            GUI.Label(new Rect(0, Screen.height * 0.6f, Screen.width, 50), "Вогнегасник заправлено!", ok);
+            GUI.Label(new Rect(0, Screen.height * 0.6f, Screen.width, 50), flashText, ok);
         }
         if (string.IsNullOrEmpty(prompt)) return;
         var style = new GUIStyle(GUI.skin.label)
@@ -103,7 +142,12 @@ public class PhysicsGrabber : MonoBehaviour
         var station = hit.collider.GetComponentInParent<RefillStation>();
         if (station)
         {
-            if (extinguisher && !extinguisher.IsFull) { station.Refill(extinguisher); refilledUntil = Time.time + 1.5f; }
+            // Заправка — тільки з вогнегасником у руках; повний — коротко кажемо про це
+            if (extinguisher && extinguisher.enabled)
+            {
+                if (extinguisher.IsFull) Flash("Вогнегасник повний");
+                else { station.Refill(extinguisher); Flash("Вогнегасник заправлено!"); }
+            }
             return;
         }
 

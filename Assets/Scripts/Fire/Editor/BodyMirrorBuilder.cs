@@ -85,6 +85,42 @@ public static class BodyMirrorBuilder
         pb.extinguisherProp.SetActive(false);
     }
 
+    /// Сокира в руці тіла (видно в дзеркалі). Копіює модель з рук від першої особи —
+    /// разом з поворотом леза, який ти там уже виставив.
+    [MenuItem("Tools/Fire/Add Axe to Body (mirror)")]
+    static void AddAxeToBody()
+    {
+        var pb = Object.FindAnyObjectByType<PlayerBody>(FindObjectsInactive.Include);
+        var vm = Object.FindAnyObjectByType<ViewModel>(FindObjectsInactive.Include);
+        var holder = vm && vm.axeModel ? vm.axeModel.transform.Find("AxeModelHolder") : null;
+        if (!pb || !holder)
+        {
+            EditorUtility.DisplayDialog("Axe", "Потрібні тіло гравця (Build Player Body + Mirror) і сокира в руках (Add Axe to Hands).", "OK");
+            return;
+        }
+        var old = pb.transform.Find("AxeProp");
+        if (old) Undo.DestroyObjectImmediate(old.gameObject);
+
+        var root = new GameObject("AxeProp");
+        Undo.RegisterCreatedObjectUndo(root, "Add axe to body");
+        root.transform.SetParent(pb.transform, false);
+        var copy = Object.Instantiate(holder.gameObject, root.transform);
+        copy.name = "AxeModel";
+        copy.transform.localPosition = Vector3.zero;
+        copy.transform.localRotation = holder.localRotation;
+        copy.transform.localScale = holder.localScale;
+        int bodyLayer = LayerMask.NameToLayer("PlayerBody");
+        Finish(root, bodyLayer >= 0 ? bodyLayer : pb.gameObject.layer); // шар тіла: видно в дзеркалі, не видно камері гравця
+        foreach (var r in root.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On;
+        root.SetActive(false);
+
+        Undo.RecordObject(pb, "Assign axe prop");
+        pb.axeProp = root;
+        EditorUtility.SetDirty(pb);
+        EditorSceneManager.MarkSceneDirty(pb.gameObject.scene);
+        Debug.Log("Сокиру додано тілу: " + root.name);
+    }
+
     static Transform FindRightHand(Transform root)
     {
         Transform best = null;

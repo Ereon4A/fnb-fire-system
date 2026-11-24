@@ -82,6 +82,11 @@ public class FlammableVisuals : MonoBehaviour
         else fire = Setup(fire, fs ? fs.fireVfx : null);
         smoke = Setup(smoke, fs ? fs.smokeVfx : null);
         steam = Setup(steam, fs ? fs.steamVfx : null);
+        if (fs && fs.packSmokeMaterial)
+        {
+            Restyle(smoke, fs.packSmokeMaterial, fs.packSmokeTiles);
+            Restyle(steam, fs.packSmokeMaterial, fs.packSmokeTiles);
+        }
 
         // Більший об'єкт — більше частинок
         sizeScale = Mathf.Max(1f, flammable.WorldBounds.size.magnitude / 1.7f);
@@ -169,6 +174,24 @@ public class FlammableVisuals : MonoBehaviour
         return ps;
     }
 
+    /// Перемальовує наш дим/пару матеріалом паку, щоб увесь дим у сцені був одного стилю.
+    /// Логіка (коли і скільки диміти) лишається наша — міняється лише вигляд.
+    public static void Restyle(ParticleSystem ps, Material mat, Vector2Int tiles)
+    {
+        if (!ps) return;
+        var r = ps.GetComponent<ParticleSystemRenderer>();
+        if (r) r.sharedMaterial = mat;
+        var uv = ps.textureSheetAnimation;
+        uv.enabled = tiles.x * tiles.y > 1;
+        if (!uv.enabled) return;
+        uv.mode = ParticleSystemAnimationMode.Grid;
+        uv.numTilesX = Mathf.Max(1, tiles.x);
+        uv.numTilesY = Mathf.Max(1, tiles.y);
+        uv.animation = ParticleSystemAnimationType.WholeSheet;
+        uv.frameOverTime = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0f, 1f, 1f));
+        uv.cycleCount = 1;
+    }
+
     void Update()
     {
         if (!ready) return;
@@ -180,7 +203,8 @@ public class FlammableVisuals : MonoBehaviour
         UpdatePackFire(burning, intensity);
 
         float smokeTarget = 0f;
-        if (burning) smokeTarget = smokeRate * (0.5f + intensity) * sizeScale;
+        if (burning) smokeTarget = smokeRate * (0.5f + intensity) * sizeScale
+                                 * (packFire != null && packFire.HasSmoke ? 0.3f : 1f);
         else if (Time.time < smokeUntil) smokeTarget = smokeRate * (smoldering ? 0.2f : 0.6f) * sizeScale;
         SetRate(smoke, smokeTarget);
 
@@ -238,7 +262,11 @@ public class FlammableVisuals : MonoBehaviour
     {
         if (packFire == null) return;
         var wb = flammable.WorldBounds;
-        packFire.Place(new Vector3(wb.center.x, wb.max.y - wb.size.y * TopPortion * 0.5f, wb.center.z));
+        // Keep-режим (Hun0FX): ефект росте від своєї основи вгору — ставимо основу на верхню поверхню.
+        // Box-режим: коробка-емітер всередині верхньої третини предмета.
+        float y = packFire.KeepShapes ? wb.max.y - Mathf.Min(0.05f, wb.size.y * 0.1f)
+                                      : wb.max.y - wb.size.y * TopPortion * 0.5f;
+        packFire.Place(new Vector3(wb.center.x, y, wb.center.z));
     }
 
     void UpdatePackFire(bool burning, float intensity)

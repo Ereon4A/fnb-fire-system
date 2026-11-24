@@ -12,6 +12,14 @@ public class WaterStream : MonoBehaviour
     public float pushForce = 0.06f;
     [Tooltip("Ігнорувати колізії з цим об'єктом і дочірніми (гравець)")]
     public Transform ignoreRoot;
+    [Tooltip("Бризки з паку в точці влучання (порожньо — без бризок)")]
+    public GameObject splashPrefab;
+    public float splashScale = 0.3f;
+    [Tooltip("Не частіше ніж раз на стільки секунд — 150 крапель/с інакше дали б 150 бризок")]
+    public float splashInterval = 0.07f;
+    [Tooltip("Ігнорувати дотики, повільніші за це (м/с): частинка, що лежить на поверхні, не мочить її щокадру")]
+    public float minImpactSpeed = 0f;
+    float nextSplash;
 
     ParticleSystem ps;
     readonly List<ParticleCollisionEvent> events = new();
@@ -26,7 +34,14 @@ public class WaterStream : MonoBehaviour
         for (int i = 0; i < n; i++)
         {
             var e = events[i];
+            if (minImpactSpeed > 0f && e.velocity.sqrMagnitude < minImpactSpeed * minImpactSpeed) continue;
             var col = e.colliderComponent as Collider;
+
+            if (splashPrefab && Time.time >= nextSplash)
+            {
+                nextSplash = Time.time + splashInterval;
+                PackWater.Splash(splashPrefab, e.intersection, e.normal, splashScale);
+            }
 
             if (col && FireSystem.TryGet(col, out var f))
             {

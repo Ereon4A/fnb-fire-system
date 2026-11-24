@@ -29,12 +29,16 @@ public class HoseRope : MonoBehaviour
     float tautUntil;
 
     public bool IsTaut => Time.time < tautUntil;
+    Hydrant hydrant;
 
     void Start()
     {
         lr = GetComponent<LineRenderer>();
         if (!follow && Camera.main) follow = Camera.main.transform;
         if (!anchor || !follow) { enabled = false; return; }
+        // Гідрант: поки шланг не під'єднано, рукав починається з муфти, що лежить на тротуарі
+        hydrant = Hydrant.Ensure(anchor);
+        anchor = hydrant.CurrentAnchor;
         player = follow.GetComponentInParent<CharacterController>();
 
         // Якщо в гравця є тіло з брандспойтом — рукав кріпиться до хвоста брандспойта в руці
@@ -73,6 +77,7 @@ public class HoseRope : MonoBehaviour
 
     void LateUpdate()
     {
+        if (hydrant) anchor = hydrant.CurrentAnchor;
         Step(Mathf.Min(Time.deltaTime, 1f / 30f));
         lr.SetPositions(pos);
 

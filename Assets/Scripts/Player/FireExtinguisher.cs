@@ -56,12 +56,29 @@ public class FireExtinguisher : MonoBehaviour
         col.collidesWith = hitMask;
         col.sendCollisionMessages = true;
 
+        var fs = FireSystem.Instance;
+        if (fs && fs.cartoonFoam) CartoonFoam.Apply(stream);
+        else if (fs && fs.packFoamMaterial)
+        {
+            // Піна = ті самі мультяшні клуби, що й дим вогню, тільки білі — одна стилістика на всю сцену
+            FlammableVisuals.Restyle(stream, fs.packFoamMaterial, fs.packSmokeTiles);
+            // Як і струмінь води: хмара піни їде з гравцем і повертається з прицілом
+            PackWater.AttachFollowSpace(stream, transform, fs.packWaterStiffness);
+        }
+
         var controller = GetComponentInParent<SimpleFPSController>();
         var ws = stream.gameObject.AddComponent<WaterStream>();
         ws.type = WaterStream.StreamType.Foam;
         ws.waterPerParticle = foamPerParticle;
         ws.pushForce = pushForce;
         ws.ignoreRoot = controller ? controller.transform : transform.root;
+        // minImpactSpeed для піни НЕ ставимо: з Dampen = 1 Unity повідомляє швидкість уже ПІСЛЯ удару (≈0),
+        // і фільтр відкидав би всі влучання. Повторних дотиків і так немає — FoamStick обнуляє швидкість налиплих.
+        if (fs && fs.packFoamSplashPrefab && !fs.cartoonFoam)
+        {
+            ws.splashPrefab = fs.packFoamSplashPrefab;
+            ws.splashScale = fs.packFoamSplashScale;
+        }
 
         if (FireSystem.Instance && FireSystem.Instance.foamLoopClip)
         {

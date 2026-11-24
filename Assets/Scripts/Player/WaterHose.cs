@@ -35,7 +35,11 @@ public class WaterHose : MonoBehaviour
             return;
         }
 
-        stream = Instantiate(waterPrefab, transform);
+        var fs = FireSystem.Instance;
+        stream = fs && fs.packWaterPrefab
+            ? PackWater.BuildStream(waterPrefab, fs.packWaterPrefab, fs.packWaterDroplets, fs.packWaterSize, transform, fs.packWaterTrail,
+                                    transform, fs.packWaterStiffness) // простір — від камери: і позиція, і (з затримкою) поворот
+            : Instantiate(waterPrefab, transform);
         stream.transform.localPosition = muzzleOffset;
         stream.transform.localRotation = Quaternion.identity;
 
@@ -47,6 +51,11 @@ public class WaterHose : MonoBehaviour
         ws.waterPerParticle = waterPerParticle;
         ws.pushForce = pushForce;
         ws.ignoreRoot = controller ? controller.transform : transform.root;
+        if (fs && fs.packSplashPrefab)
+        {
+            ws.splashPrefab = fs.packSplashPrefab;
+            ws.splashScale = fs.packSplashScale;
+        }
 
         // Мультяшна стрічка води поверх крапель
         if (FireSystem.Instance && FireSystem.Instance.waterRibbonMat)
@@ -58,6 +67,9 @@ public class WaterHose : MonoBehaviour
             var lr = rgo.AddComponent<LineRenderer>();
             lr.sharedMaterial = FireSystem.Instance.waterRibbonMat;
             ribbon = rgo.AddComponent<WaterRibbon>();
+            // Матеріал з паку (напр. M_WaterTrail) розрахований на розтягнуту текстуру вздовж сліду,
+            // наш власний — на повторювану плитку
+            if (!lr.sharedMaterial.name.StartsWith("M_WaterRibbon")) lr.textureMode = LineTextureMode.Stretch;
             ribbon.muzzle = stream.transform;
             ribbon.hitMask = hitMask;
         }
@@ -71,7 +83,26 @@ public class WaterHose : MonoBehaviour
             loop.volume = 0.6f;
         }
 
+        baseSpeed = stream.main.startSpeed;
         SetRate(0f);
+    }
+
+    ParticleSystem.MinMaxCurve baseSpeed;
+    float noWaterUntil;
+
+    void OnGUI()
+    {
+        if (Time.time > noWaterUntil) return;
+        var style = new GUIStyle(GUI.skin.label)
+        {
+            fontSize = Mathf.RoundToInt(Screen.height * 0.026f),
+            fontStyle = FontStyle.Bold,
+            alignment = TextAnchor.MiddleCenter,
+            richText = true
+        };
+        var h = Hydrant.Instance;
+        string msg = h && !h.Connected ? "Немає води! Під'єднай шланг: E на муфті біля гідранта" : "Немає води! Відкрий вентиль: швидко жми E на гідранті";
+        GUI.Label(new Rect(0, Screen.height * 0.62f, Screen.width, 50), $"<color=#7FD4FF>{msg}</color>", style);
     }
 
     void OnDisable()
@@ -84,14 +115,24 @@ public class WaterHose : MonoBehaviour
     void Update()
     {
         var mouse = Mouse.current;
-        IsSpraying = mouse != null && mouse.leftButton.isPressed && Cursor.lockState == CursorLockMode.Locked;
-        SetRate(IsSpraying ? particlesPerSecond : 0f);
+        bool trigger = mouse != null && mouse.leftButton.isPressed && Cursor.lockState == CursorLockMode.Locked;
+        // Тиск — від гідранта: не під'єднано / вентиль закритий — води немає; відкриваєш — струмінь розкочується
+        float pressure = Hydrant.Instance ? Hydrant.Instance.Pressure : 1f;
+        IsSpraying = trigger && pressure > 0.05f;
+        if (trigger && pressure <= 0.05f) noWaterUntil = Time.time + 1.5f;
+
+        SetRate(IsSpraying ? particlesPerSecond * pressure : 0f);
+        if (stream)
+        {
+            var main = stream.main;
+            main.startSpeed = PackWater.ScaleCurve(baseSpeed, 0.35f + 0.65f * pressure);
+        }
         if (ribbon) ribbon.SetSpraying(IsSpraying);
 
         if (IsSpraying && controller)
         {
             Vector3 back = -controller.transform.forward;
-            controller.AddImpulse(back * recoil * Time.deltaTime);
+            controller.AddImpulse(back * recoil * pressure * Time.deltaTime);
         }
     }
 

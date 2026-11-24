@@ -13,8 +13,13 @@ public class PlayerBody : MonoBehaviour
     public Transform hand;
     public GameObject hoseProp;
     public GameObject extinguisherProp;
+    public GameObject axeProp;
     [SerializeField] Vector3 propOffset = new Vector3(0f, 0f, 0.06f);
     [SerializeField] float propPitch = 10f;
+    [Header("Сокира в дзеркалі")]
+    [SerializeField] float axeTilt = 25f;
+    [SerializeField] float axeRoll = 12f;
+    [SerializeField] Vector3 axeOffset = new Vector3(0.02f, 0f, 0.16f);
 
     static readonly int SpeedId = Animator.StringToHash("Speed");
 
@@ -24,6 +29,7 @@ public class PlayerBody : MonoBehaviour
     ParticleSystem fire;
     PackFire packFire;
     ToolSwitcher switcher;
+    FireAxe axe;
 
     /// Хвіст брандспойта в руці — сюди під'єднується рукав від гідранта
     public Transform HoseTail { get; private set; }
@@ -37,6 +43,7 @@ public class PlayerBody : MonoBehaviour
         flammable = GetComponentInParent<Flammable>();
         var player = GetComponentInParent<SimpleFPSController>();
         if (player) switcher = player.GetComponentInChildren<ToolSwitcher>();
+        if (player) axe = player.GetComponentInChildren<FireAxe>(true);
         if (hoseProp)
         {
             HoseTail = new GameObject("HoseTail").transform;
@@ -54,6 +61,8 @@ public class PlayerBody : MonoBehaviour
             packFire = PackFire.Create(fs.fireVfxPrefab, transform.parent,
                 new Vector3(bb.size.x * 0.6f, bb.size.y * 0.8f, bb.size.z * 0.6f), 1.5f, 1f, true, gameObject.layer);
             bodyCenterOffset = bb.center - transform.parent.position;
+            // Авторський ефект росте від основи — ставимо її на рівень стегон, щоб язики охоплювали тулуб
+            if (packFire.KeepShapes) bodyCenterOffset.y -= bb.size.y * 0.25f;
             return;
         }
         if (!fs || !fs.fireVfx || !transform.parent) return;
@@ -84,6 +93,19 @@ public class PlayerBody : MonoBehaviour
         Vector3 p = anchor + rot * propOffset;
         if (hoseProp) hoseProp.transform.SetPositionAndRotation(p, rot);
         if (extinguisherProp) extinguisherProp.transform.SetPositionAndRotation(p, rot);
+
+        // Сокира в дзеркалі: та сама модель, що в руках від першої особи, і той самий удар
+        if (axeProp)
+        {
+            axeProp.SetActive(tool == 2);
+            float ph = axe ? axe.SwingPhase : 1f, angle;
+            if (ph < 0.3f) angle = Mathf.Lerp(0f, -40f, ph / 0.3f);
+            else if (ph < 0.42f) angle = Mathf.Lerp(-40f, 65f, (ph - 0.3f) / 0.12f);
+            else angle = Mathf.Lerp(65f, 0f, (ph - 0.42f) / 0.58f);
+            // Нахил уперед (вершина сокири перед обличчям, а не за спиною) + трохи вбік від тіла
+            var arot = Quaternion.LookRotation(fwd, Vector3.up) * Quaternion.Euler(axeTilt + angle, 0f, -axeRoll);
+            axeProp.transform.SetPositionAndRotation(anchor + rot * axeOffset, arot);
+        }
     }
 
     Bounds BodyBounds()

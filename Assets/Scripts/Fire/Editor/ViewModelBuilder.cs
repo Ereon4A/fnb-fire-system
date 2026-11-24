@@ -80,6 +80,103 @@ public static class ViewModelBuilder
         AlignTipToOrigin(holder.transform, model);
     }
 
+    // ---------- Сокира ----------
+
+    static readonly Vector3 AxeGrip = new Vector3(0.24f, -0.36f, 0.5f);
+
+    /// Додає сокиру до вже зібраних рук, не перебудовуючи шланг і вогнегасник
+    [MenuItem("Tools/Fire/Add Axe to Hands")]
+    static void AddAxe()
+    {
+        var vm = Object.FindAnyObjectByType<ViewModel>();
+        if (!vm) { EditorUtility.DisplayDialog("Axe", "Спершу Tools → Fire → Build First-Person Hands.", "OK"); return; }
+        var cam = vm.transform.parent;
+        playerLayer = LayerMask.NameToLayer("Player");
+        if (playerLayer < 0) playerLayer = 0;
+        litTemplate = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+
+        var old = vm.transform.Find("Axe");
+        if (old) Undo.DestroyObjectImmediate(old.gameObject);
+
+        var pivot = new GameObject("Axe").transform;
+        Undo.RegisterCreatedObjectUndo(pivot.gameObject, "Add axe");
+        pivot.SetParent(vm.transform, false);
+        pivot.localPosition = AxeGrip;
+        pivot.localRotation = Quaternion.Euler(10f, 0f, 22f); // трохи вперед і нахилена до центру екрана
+
+        var holder = new GameObject("AxeModelHolder").transform;
+        holder.SetParent(pivot, false);
+        var prefab = FindPrefab("Axe", "FirefightersPack");
+        if (prefab)
+        {
+            var inst = (GameObject)PrefabUtility.InstantiatePrefab(prefab, holder);
+            PrefabUtility.UnpackPrefabInstance(inst, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            var model = inst.transform;
+            model.localPosition = Vector3.zero;
+            // Довшу вісь (руків'я) ставимо вертикально і масштабуємо до 0.8 м
+            var b = LocalBounds(holder, model);
+            Vector3 sz = b.size;
+            if (sz.x >= sz.y && sz.x >= sz.z) model.localRotation = Quaternion.Euler(0f, 0f, 90f);
+            else if (sz.z >= sz.x && sz.z >= sz.y) model.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            b = LocalBounds(holder, model);
+            model.localScale *= 0.8f / Mathf.Max(0.001f, b.size.y);
+            AlignGrip(holder, model);
+        }
+        else
+        {
+            // Запасна сокира з примітивів
+            Cyl("Handle", holder, new Vector3(0f, 0.25f, 0f), new Vector3(0.035f, 0.4f, 0.035f), Quaternion.identity, new Color(0.55f, 0.33f, 0.18f));
+            Box("Head", holder, new Vector3(0.05f, 0.6f, 0f), new Vector3(0.2f, 0.09f, 0.03f), Quaternion.identity, ExtRed);
+        }
+
+        // Руки — діти pivot, щоб рухались разом із сокирою під час удару
+        Arm("Arm_R", pivot, ToLocal(pivot, new Vector3(0.38f, -0.62f, 0.14f)), Vector3.zero);
+        Arm("Arm_L", pivot, ToLocal(pivot, new Vector3(-0.16f, -0.6f, 0.3f)), new Vector3(0f, 0.17f, 0f));
+
+        SetLayerNoShadowsNoColliders(pivot.gameObject);
+        pivot.gameObject.SetActive(false);
+
+        Undo.RecordObject(vm, "Assign axe");
+        vm.axeModel = pivot.gameObject;
+        EditorUtility.SetDirty(vm);
+
+        if (!cam.GetComponent<FireAxe>()) Undo.AddComponent<FireAxe>(cam.gameObject);
+        EditorSceneManager.MarkSceneDirty(cam.gameObject.scene);
+        Selection.activeGameObject = pivot.gameObject;
+        Debug.Log("Сокиру додано: " + cam.name + "/ViewModel/Axe. Якщо лезо внизу — Tools/Fire/Flip Axe, якщо дивиться вбік — Rotate Axe 90°");
+    }
+
+    [MenuItem("Tools/Fire/Flip Axe")]
+    static void FlipAxe() => TurnAxe(Quaternion.Euler(180f, 0f, 0f));
+
+    [MenuItem("Tools/Fire/Rotate Axe 90°")]
+    static void RotateAxe() => TurnAxe(Quaternion.Euler(0f, 90f, 0f));
+
+    static void TurnAxe(Quaternion q)
+    {
+        // Сокира поза Play Mode неактивна (показується лише як інструмент 3), а GameObject.Find
+        // неактивних не бачить — тож шукаємо через посилання у ViewModel
+        var vm = Object.FindAnyObjectByType<ViewModel>(FindObjectsInactive.Include);
+        var holder = vm && vm.axeModel ? vm.axeModel.transform.Find("AxeModelHolder") : null;
+        if (!holder || holder.childCount == 0) { Debug.LogWarning("Сокиру не знайдено — спершу Tools/Fire/Add Axe to Hands"); return; }
+        var model = holder.GetChild(0);
+        Undo.RecordObject(model, "Turn axe");
+        model.localRotation = q * model.localRotation;
+        AlignGrip(holder, model);
+        EditorUtility.SetDirty(model);
+        EditorSceneManager.MarkSceneDirty(model.gameObject.scene);
+    }
+
+    /// Хват — на 15% довжини від низу руків'я; руків'я по центру осі
+    static void AlignGrip(Transform holder, Transform model)
+    {
+        var b = LocalBounds(holder, model);
+        model.localPosition += new Vector3(-b.center.x, -(b.min.y + b.size.y * 0.15f), -b.center.z);
+    }
+
+    static Vector3 ToLocal(Transform pivot, Vector3 parentSpacePoint) =>
+        Quaternion.Inverse(pivot.localRotation) * (parentSpacePoint - pivot.localPosition);
+
     static void SetMuzzle(Component c, Vector3 v)
     {
         var so = new SerializedObject(c);
