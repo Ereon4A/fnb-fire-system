@@ -31,6 +31,8 @@ public class PlayerBody : MonoBehaviour
     ToolSwitcher switcher;
     FireAxe axe;
     Transform aimCam;
+    LineRenderer connector;
+    [SerializeField] Vector3 hoseHip = new Vector3(0.18f, 0.85f, 0.06f);
     bool IkMode => anim && anim.isHuman;
 
     /// Хвіст брандспойта в руці — сюди під'єднується рукав від гідранта
@@ -60,8 +62,27 @@ public class PlayerBody : MonoBehaviour
         if (hoseProp)
         {
             HoseTail = new GameObject("HoseTail").transform;
-            HoseTail.SetParent(hoseProp.transform, false);
-            HoseTail.localPosition = new Vector3(0f, 0f, -0.08f);
+            if (IkMode)
+            {
+                // У режимі IK брандспойт перед грудьми. Якщо рукав кріпити прямо до нього, то, дивлячись униз,
+                // бачиш широку стрічку просто під камерою. Тому рукав від гідранта закінчується на стегні,
+                // а відрізок "брандспойт → стегно" малює окрема лінія на шарі тіла — її видно лише в дзеркалі.
+                HoseTail.SetParent(transform, false);
+                var go = new GameObject("HoseConnector");
+                go.transform.SetParent(transform, false);
+                go.layer = gameObject.layer;
+                connector = go.AddComponent<LineRenderer>();
+                connector.positionCount = 3;
+                connector.useWorldSpace = true;
+                connector.widthMultiplier = 0.07f;
+                connector.numCornerVertices = 3;
+                connector.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            }
+            else
+            {
+                HoseTail.SetParent(hoseProp.transform, false);
+                HoseTail.localPosition = new Vector3(0f, 0f, -0.08f);
+            }
         }
     }
 
@@ -179,6 +200,26 @@ public class PlayerBody : MonoBehaviour
         {
             if (tool == 0) hoseProp.transform.SetPositionAndRotation(feet + yaw * hoseHold, aim);
             else hoseProp.transform.SetPositionAndRotation(feet + yaw * hosePark, yaw * Quaternion.Euler(75f, 0f, 0f));
+
+            Vector3 tail = hoseProp.transform.TransformPoint(new Vector3(0f, 0f, -0.08f));
+            if (HoseTail) HoseTail.position = tool == 0 ? feet + yaw * hoseHip : tail;
+            if (connector)
+            {
+                connector.enabled = tool == 0;
+                if (tool == 0)
+                {
+                    if (!connector.sharedMaterial)
+                    {
+                        var rope = FindAnyObjectByType<HoseRope>();
+                        var rl = rope ? rope.GetComponent<LineRenderer>() : null;
+                        if (rl) connector.sharedMaterial = rl.sharedMaterial;
+                    }
+                    Vector3 hip = HoseTail.position;
+                    connector.SetPosition(0, tail);
+                    connector.SetPosition(1, Vector3.Lerp(tail, hip, 0.5f) + Vector3.down * 0.12f); // невелике провисання
+                    connector.SetPosition(2, hip);
+                }
+            }
         }
         if (extinguisherProp) extinguisherProp.transform.SetPositionAndRotation(feet + yaw * extHold, aim);
         if (axeProp)
