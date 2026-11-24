@@ -47,6 +47,7 @@ public class BreakableDoor : MonoBehaviour
     ParticleSystem splinters;
     float totalArea, removedArea;
     bool smokeReleased;
+    float lastBreakSound = -1f;
 
     void Awake()
     {
@@ -199,7 +200,8 @@ public class BreakableDoor : MonoBehaviour
         DebrisPusher.Register(rb); // гравець не застрягає в уламках, а розкидає їх
 
         var fs = FireSystem.Instance;
-        if (fs && fs.doorBreakClip) AudioSource.PlayClipAtPoint(fs.doorBreakClip, t.position, 0.8f);
+        // Кілька шматків відлітає за один удар — звук один, а не хор
+        if (fs && Time.time - lastBreakSound > 0.12f) { lastBreakSound = Time.time; FireAudio.PlayAt(fs.doorBreakClip, t.position, 0.85f, 0.12f); }
         if (!smokeReleased && FireSystem.BurningCount > 0) ReleaseSmoke(t.position, -dir);
     }
 

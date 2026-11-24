@@ -109,6 +109,7 @@ public class WaterHose : MonoBehaviour
     {
         IsSpraying = false;
         SetRate(0f);
+        if (loop) loop.Stop(); // інструмент сховали — шум не має висіти в повітрі
         if (ribbon) ribbon.SetSpraying(false);
     }
 
@@ -128,6 +129,12 @@ public class WaterHose : MonoBehaviour
             main.startSpeed = PackWater.ScaleCurve(baseSpeed, 0.35f + 0.65f * pressure);
         }
         if (ribbon) ribbon.SetSpraying(IsSpraying);
+        if (loop)
+        {
+            // Шум струменя залежить від тиску: прикрутив вентиль — тихіше й нижче
+            FireAudio.Drive(loop, IsSpraying ? 0.6f * (0.4f + 0.6f * pressure) : 0f, 0.08f, 0.4f);
+            loop.pitch = 0.85f + 0.15f * pressure;
+        }
 
         if (IsSpraying && controller)
         {
@@ -138,11 +145,6 @@ public class WaterHose : MonoBehaviour
 
     void SetRate(float rate)
     {
-        if (loop)
-        {
-            if (rate > 0f && !loop.isPlaying) loop.Play();
-            else if (rate <= 0f && loop.isPlaying) loop.Stop();
-        }
         if (!stream) return;
         var em = stream.emission;
         em.rateOverTime = rate;

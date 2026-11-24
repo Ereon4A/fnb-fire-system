@@ -96,6 +96,7 @@ public class FireExtinguisher : MonoBehaviour
     {
         IsSpraying = false;
         SetRate(0f);
+        if (loop) loop.Stop(); // інструмент сховали — шум не має висіти в повітрі
     }
 
     void Update()
@@ -112,15 +113,11 @@ public class FireExtinguisher : MonoBehaviour
         else Charge = Mathf.Min(capacity, Charge + rechargePerSecond * Time.deltaTime);
 
         SetRate(IsSpraying ? particlesPerSecond : 0f);
+        FireAudio.Drive(loop, IsSpraying ? 0.6f : 0f, 0.05f, 0.3f);
     }
 
     void SetRate(float rate)
     {
-        if (loop)
-        {
-            if (rate > 0f && !loop.isPlaying) loop.Play();
-            else if (rate <= 0f && loop.isPlaying) loop.Stop();
-        }
         if (!stream) return;
         var em = stream.emission;
         em.rateOverTime = rate;

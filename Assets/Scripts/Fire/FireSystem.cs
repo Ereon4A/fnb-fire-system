@@ -80,6 +80,8 @@ public class FireSystem : MonoBehaviour
     public AudioClip foamLoopClip;
     public AudioClip axeHitClip;
     public AudioClip doorBreakClip;
+    public AudioClip axeSwingClip;
+    public AudioClip valveClip;
 
     /// Позиція і радіус вибуху — для трясіння камери та інших реакцій
     public static event System.Action<Vector3, float> ExplosionHappened;

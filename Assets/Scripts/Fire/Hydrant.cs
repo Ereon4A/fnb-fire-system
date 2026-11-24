@@ -62,8 +62,11 @@ public class Hydrant : MonoBehaviour
     {
         Outlet = outlet;
         // Латунна гайка на верхівці — крутиться разом із вентилем
-        foreach (Transform c in transform)
-            if (Mathf.Abs(c.localPosition.y - 0.77f) < 0.02f) nut = c;
+        // Спершу за іменем (після Use Pack Hydrant Model гайку могли пересунути), інакше — за висотою
+        nut = transform.Find("Nut");
+        if (!nut)
+            foreach (Transform c in transform)
+                if (Mathf.Abs(c.localPosition.y - 0.77f) < 0.02f) nut = c;
         if (nut) nutBaseScale = nut.localScale;
 
         // Кінець шланга лежить на тротуарі поруч, муфтою до гідранта
@@ -190,6 +193,62 @@ public class Hydrant : MonoBehaviour
         }
         if (geyser) geyser.transform.SetPositionAndRotation(GeyserOrigin(), Quaternion.LookRotation(GeyserDir()));
         if (g > 0f) PushInStream(g, dt);
+        UpdateGeyserAudio(g);
+        UpdateValveAudio(dt);
+    }
+
+    // Справжній вентиль не клацає на кожен рух, а скрипить, поки крутиться.
+    // Тож звук іде від швидкості обертання: жмеш часто — скрип гучніший і вищий,
+    // перестав — затихає. Вентиль уперся в 0% або 100% — тиша, хоч скільки жми.
+    [Tooltip("Швидкість вентиля (частка за секунду), за якої скрип на повну")]
+    public float valveSoundFullSpeed = 0.15f;
+    AudioSource valveAudio;
+    float lastValve, valveSpeed;
+
+    void UpdateValveAudio(float dt)
+    {
+        if (dt <= 0f) return;
+        float v = Mathf.Abs(Valve - lastValve) / dt;
+        lastValve = Valve;
+        valveSpeed = Mathf.Lerp(valveSpeed, v, dt * 10f);
+        var fs = FireSystem.Instance;
+        if (!valveAudio)
+        {
+            if (!fs || !fs.valveClip || valveSpeed < 0.001f) return;
+            valveAudio = (nut ? nut.gameObject : gameObject).AddComponent<AudioSource>();
+            valveAudio.clip = fs.valveClip;
+            valveAudio.loop = true;
+            valveAudio.playOnAwake = false;
+            valveAudio.spatialBlend = 1f;
+            valveAudio.minDistance = 1.5f;
+            valveAudio.maxDistance = 20f;
+            valveAudio.rolloffMode = AudioRolloffMode.Linear;
+        }
+        float k = Mathf.Clamp01(valveSpeed / valveSoundFullSpeed);
+        FireAudio.Drive(valveAudio, k > 0.05f ? 0.25f + 0.55f * k : 0f, 0.06f, 0.25f);
+        valveAudio.pitch = 0.85f + 0.3f * k;
+    }
+
+    AudioSource geyserAudio;
+
+    /// Гейзер шумить тим самим звуком шланга, але нижче й гучніше — "ревучий" патрубок
+    void UpdateGeyserAudio(float g)
+    {
+        var fs = FireSystem.Instance;
+        if (!geyserAudio)
+        {
+            if (g <= 0f || !fs || !fs.hoseLoopClip) return;
+            geyserAudio = gameObject.AddComponent<AudioSource>();
+            geyserAudio.clip = fs.hoseLoopClip;
+            geyserAudio.loop = true;
+            geyserAudio.spatialBlend = 1f;
+            geyserAudio.minDistance = 2f;
+            geyserAudio.maxDistance = 30f;
+            geyserAudio.pitch = 0.75f;
+        }
+        geyserAudio.volume = Mathf.MoveTowards(geyserAudio.volume, g, Time.deltaTime * 3f);
+        if (geyserAudio.volume > 0.01f && !geyserAudio.isPlaying) geyserAudio.Play();
+        else if (geyserAudio.volume <= 0.01f && geyserAudio.isPlaying) geyserAudio.Stop();
     }
 
     /// Струмінь гейзера відкидає пожежника й предмети, що в нього потрапили

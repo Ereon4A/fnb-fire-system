@@ -40,7 +40,12 @@ public class FireAxe : MonoBehaviour
         var mouse = Mouse.current;
         bool held = mouse != null && mouse.leftButton.isPressed && Cursor.lockState == CursorLockMode.Locked;
 
-        if (!swinging && held) { swinging = true; impactDone = false; swingClock = 0f; }
+        if (!swinging && held)
+        {
+            swinging = true; impactDone = false; swingClock = 0f;
+            var fs = FireSystem.Instance;
+            if (fs) FireAudio.PlayAt(fs.axeSwingClip, transform.position + transform.forward * 0.5f, 0.5f, 0.15f);
+        }
         if (!swinging) return;
 
         swingClock += Time.deltaTime;
@@ -68,7 +73,7 @@ public class FireAxe : MonoBehaviour
             h.rigidbody.AddForceAtPosition(transform.forward * pushForce, h.point, ForceMode.Impulse);
 
         var fs = FireSystem.Instance;
-        if (fs && fs.axeHitClip) AudioSource.PlayClipAtPoint(fs.axeHitClip, h.point, 0.9f);
+        if (fs) FireAudio.PlayAt(fs.axeHitClip, h.point, 0.9f, 0.12f);
         Impact?.Invoke(h.point, true);
     }
 }
