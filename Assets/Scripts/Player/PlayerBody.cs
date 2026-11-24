@@ -30,6 +30,8 @@ public class PlayerBody : MonoBehaviour
     PackFire packFire;
     ToolSwitcher switcher;
     FireAxe axe;
+    Transform aimCam;
+    bool IkMode => anim && anim.isHuman;
 
     /// Хвіст брандспойта в руці — сюди під'єднується рукав від гідранта
     public Transform HoseTail { get; private set; }
@@ -39,11 +41,22 @@ public class PlayerBody : MonoBehaviour
     void Awake()
     {
         anim = GetComponentInChildren<Animator>();
+        if (anim)
+        {
+            anim.applyRootMotion = false; // гуманоїдні кліпи інакше зсували б модель
+            if (anim.isHuman)
+            {
+                var ik = anim.GetComponent<BodyIK>();
+                if (!ik) ik = anim.gameObject.AddComponent<BodyIK>();
+                ik.body = this;
+            }
+        }
         cc = GetComponentInParent<CharacterController>();
         flammable = GetComponentInParent<Flammable>();
         var player = GetComponentInParent<SimpleFPSController>();
         if (player) switcher = player.GetComponentInChildren<ToolSwitcher>();
         if (player) axe = player.GetComponentInChildren<FireAxe>(true);
+        if (switcher) aimCam = switcher.transform; // камера гравця — звідти нахил погляду
         if (hoseProp)
         {
             HoseTail = new GameObject("HoseTail").transform;
@@ -82,6 +95,7 @@ public class PlayerBody : MonoBehaviour
 
     void LateUpdate()
     {
+        if (IkMode) return; // у режимі IK інструменти ставить PlaceProps() в Update — до анімації
         int tool = switcher ? switcher.Current : 0;
         if (hoseProp) hoseProp.SetActive(tool == 0);
         if (extinguisherProp) extinguisherProp.SetActive(tool == 1);
@@ -117,8 +131,82 @@ public class PlayerBody : MonoBehaviour
         return b;
     }
 
+    // ---------- Режим IK (гуманоїд): інструмент перед тілом, руки тягнуться до нього ----------
+
+    // Точки хвату в локальних координатах інструментів
+    static readonly Vector3 HoseGripR = new Vector3(0f, -0.02f, -0.03f), HoseGripL = new Vector3(0f, -0.02f, 0.13f);
+    static readonly Vector3 ExtGripR = new Vector3(0f, 0f, 0f), ExtGripL = new Vector3(0f, -0.02f, 0.2f);
+    static readonly Vector3 AxeGripR = new Vector3(0f, 0f, 0f), AxeGripL = new Vector3(0f, 0.28f, 0f);
+
+    [Header("IK: де тримати інструмент (відносно ніг, у метрах)")]
+    [SerializeField] Vector3 hoseHold = new Vector3(0.1f, 1.18f, 0.38f);
+    [SerializeField] Vector3 extHold = new Vector3(0.2f, 1.02f, 0.32f);
+    [SerializeField] Vector3 axeHold = new Vector3(0.16f, 1.0f, 0.34f);
+    [SerializeField] Vector3 hosePark = new Vector3(0.22f, 0.85f, -0.18f);
+
+    Vector3 Feet => cc ? new Vector3(transform.position.x, cc.bounds.min.y, transform.position.z) : transform.position;
+    Quaternion Yaw => Quaternion.LookRotation(Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized, Vector3.up);
+
+    float AimPitch()
+    {
+        if (!aimCam) return 0f;
+        float p = Mathf.Asin(Mathf.Clamp(-aimCam.forward.y, -1f, 1f)) * Mathf.Rad2Deg;
+        return Mathf.Clamp(p, -40f, 40f);
+    }
+
+    float AxeSwingAngle()
+    {
+        float ph = axe ? axe.SwingPhase : 1f;
+        if (ph < 0.3f) return Mathf.Lerp(0f, -40f, ph / 0.3f);
+        if (ph < 0.42f) return Mathf.Lerp(-40f, 65f, (ph - 0.3f) / 0.12f);
+        return Mathf.Lerp(65f, 0f, (ph - 0.42f) / 0.58f);
+    }
+
+    void PlaceProps()
+    {
+        int tool = switcher ? switcher.Current : 0;
+        if (hoseProp) hoseProp.SetActive(tool == 0);
+        if (extinguisherProp) extinguisherProp.SetActive(tool == 1);
+        if (axeProp) axeProp.SetActive(tool == 2);
+
+        Vector3 feet = Feet;
+        var yaw = Yaw;
+        var aim = yaw * Quaternion.Euler(AimPitch(), 0f, 0f);
+        // Брандспойт ставимо завжди — рукав тримається за його хвіст, навіть коли в руках інше.
+        // Коли в руках не шланг — брандспойт "закинутий" за праве стегно, наконечником униз:
+        // інакше кінець рукава висів би перед грудьми й лізь у кадр, коли дивишся вниз
+        if (hoseProp)
+        {
+            if (tool == 0) hoseProp.transform.SetPositionAndRotation(feet + yaw * hoseHold, aim);
+            else hoseProp.transform.SetPositionAndRotation(feet + yaw * hosePark, yaw * Quaternion.Euler(75f, 0f, 0f));
+        }
+        if (extinguisherProp) extinguisherProp.transform.SetPositionAndRotation(feet + yaw * extHold, aim);
+        if (axeProp)
+            axeProp.transform.SetPositionAndRotation(feet + yaw * axeHold,
+                yaw * Quaternion.Euler(30f + AimPitch() * 0.5f + AxeSwingAngle(), 0f, 25f)); // по діагоналі через груди
+    }
+
+    /// Для BodyIK: куди тягнути руки. false — інструмента в руках немає
+    public bool GetGrips(out Vector3 right, out Vector3 left, out Vector3 rElbow, out Vector3 lElbow)
+    {
+        Vector3 feet = Feet;
+        var yaw = Yaw;
+        rElbow = feet + yaw * new Vector3(0.45f, 1.05f, -0.05f);
+        lElbow = feet + yaw * new Vector3(-0.45f, 1.05f, -0.05f);
+        right = left = feet + Vector3.up;
+        int tool = switcher ? switcher.Current : 0;
+        Transform t = tool == 0 && hoseProp ? hoseProp.transform : tool == 1 && extinguisherProp ? extinguisherProp.transform : tool == 2 && axeProp ? axeProp.transform : null;
+        if (!t) return false;
+        Vector3 r = tool == 0 ? HoseGripR : tool == 1 ? ExtGripR : AxeGripR;
+        Vector3 l = tool == 0 ? HoseGripL : tool == 1 ? ExtGripL : AxeGripL;
+        right = t.TransformPoint(r);
+        left = t.TransformPoint(l);
+        return true;
+    }
+
     void Update()
     {
+        if (IkMode) PlaceProps();
         Vector3 v = cc ? cc.velocity : Vector3.zero;
         float target = new Vector2(v.x, v.z).magnitude;
         speed = Mathf.Lerp(speed, target, Time.deltaTime * 10f);

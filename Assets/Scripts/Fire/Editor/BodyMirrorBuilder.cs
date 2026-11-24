@@ -121,6 +121,44 @@ public static class BodyMirrorBuilder
         Debug.Log("Сокиру додано тілу: " + root.name);
     }
 
+    /// Після перемикання Firefighter.fbx на Humanoid: вмикає IK Pass у контролері тіла,
+    /// ставить Animator'у гуманоїдний аватар і вимикає root motion
+    [MenuItem("Tools/Fire/Enable Body IK (Humanoid)")]
+    static void EnableBodyIK()
+    {
+        var pb = Object.FindAnyObjectByType<PlayerBody>(FindObjectsInactive.Include);
+        var anim = pb ? pb.GetComponentInChildren<Animator>(true) : null;
+        if (!anim) { EditorUtility.DisplayDialog("IK", "Не знайдено тіло гравця з Animator.", "OK"); return; }
+
+        string fbx = null;
+        foreach (var smr in anim.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+        {
+            var p = AssetDatabase.GetAssetPath(smr.sharedMesh);
+            if (!string.IsNullOrEmpty(p) && p.EndsWith(".fbx", System.StringComparison.OrdinalIgnoreCase)) { fbx = p; break; }
+        }
+        var avatar = fbx == null ? null : AssetDatabase.LoadAllAssetsAtPath(fbx).OfType<Avatar>().FirstOrDefault();
+        if (!avatar || !avatar.isHuman)
+        {
+            EditorUtility.DisplayDialog("IK", "Аватар моделі не гуманоїдний. Виділи FBX → Rig → Animation Type: Humanoid → Apply.", "OK");
+            return;
+        }
+        Undo.RecordObject(anim, "Enable body IK");
+        anim.avatar = avatar;
+        anim.applyRootMotion = false;
+        EditorUtility.SetDirty(anim);
+
+        if (anim.runtimeAnimatorController is AnimatorController ac)
+        {
+            var layers = ac.layers;
+            for (int i = 0; i < layers.Length; i++) layers[i].iKPass = true;
+            ac.layers = layers; // шари — структури, треба переприсвоїти
+            EditorUtility.SetDirty(ac);
+            AssetDatabase.SaveAssets();
+        }
+        EditorSceneManager.MarkSceneDirty(anim.gameObject.scene);
+        Debug.Log("IK тіла увімкнено: аватар " + avatar.name + ", IK Pass у " + anim.runtimeAnimatorController?.name);
+    }
+
     static Transform FindRightHand(Transform root)
     {
         Transform best = null;

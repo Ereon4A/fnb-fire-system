@@ -3445,6 +3445,9 @@ MonoBehaviour:
   axeTilt: 25
   axeRoll: 12
   axeOffset: {x: 0.02, y: 0, z: 0.16}
+  hoseHold: {x: 0.1, y: 1.18, z: 0.38}
+  extHold: {x: 0.2, y: 1.02, z: 0.32}
+  axeHold: {x: 0.16, y: 1, z: 0.34}
 --- !u!1 &409372471 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 5237383866485150801, guid: 69279df67a555c54eb2fa4d2b058f581, type: 3}
@@ -19631,7 +19634,7 @@ Animator:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3343224468289797342}
   m_Enabled: 1
-  m_Avatar: {fileID: 0}
+  m_Avatar: {fileID: 9000000, guid: 8cb8fc0a69c684342a8b433043c23dfb, type: 3}
   m_Controller: {fileID: 9100000, guid: d80d9cfb9bb7bc644a0026a6d2cafa9a, type: 2}
   m_CullingMode: 0
   m_UpdateMode: 0
