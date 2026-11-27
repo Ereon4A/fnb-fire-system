@@ -47,7 +47,7 @@ public class GameHUD : MonoBehaviour
         if (!fireStarted && burning > 0)
             foreach (var f in FireSystem.All)
                 if (f && f.IsBurning && !f.GetComponent<OutdoorProp>()) { fireStarted = true; fireStartTime = Time.time; break; }
-        if (!fireStarted) return;
+        if (!fireStarted) { CheckPrevented(); return; }
 
         stoveStillOn = false;
         foreach (var s in stoves) if (s && s.isOn) stoveStillOn = true;
@@ -68,6 +68,26 @@ public class GameHUD : MonoBehaviour
         burnedDown = lost;
         winTime = Time.time - fireStartTime;
     }
+
+    /// Гравець вимкнув плиту ще до пожежі — це найкращий фінал, а не "нічого не сталося".
+    /// Коли плита вимкнена і нічого не горить, гріти сковорідку більше нічому — спалахнути вона вже не може,
+    /// тож досить короткої паузи (раніше чекали, поки все охолоне, і це могло тривати надто довго)
+    void CheckPrevented()
+    {
+        bool allOff = stoves.Length > 0;
+        foreach (var st in stoves) if (st && st.isOn) allOff = false;
+        if (!allOff || FireSystem.BurningCount > 0) { preventedSince = -1f; return; }
+        if (preventedSince < 0f) preventedSince = Time.time;
+        if (Time.time - preventedSince < 2f) return;
+        won = true;
+        ResultShown = true;
+        prevented = true;
+        savedPercent = 100;
+        winTime = Time.timeSinceLevelLoad;
+    }
+
+    float preventedSince = -1f;
+    bool prevented;
 
     const int LoseBelow = 25; // менше чверті будинку вціліло — це не "загашено", а "вигоріло"
     bool lost;
@@ -117,7 +137,7 @@ public class GameHUD : MonoBehaviour
 
     void DrawOutcome(float h)
     {
-        if (!fireStarted) return;
+        if (!fireStarted && !prevented) return; // попереджена пожежа теж має свій екран результату
         var style = new GUIStyle(GUI.skin.label)
         {
             alignment = TextAnchor.MiddleCenter, richText = true, fontStyle = FontStyle.Bold,
@@ -138,9 +158,11 @@ public class GameHUD : MonoBehaviour
 
         var title = new GUIStyle(style) { fontSize = Mathf.RoundToInt(h * 0.06f) };
         GUI.Label(new Rect(0, h * 0.32f, Screen.width, h * 0.09f),
-            burnedDown ? "<color=#FF5A3C>БУДИНОК ВИГОРІВ</color>" : "<color=#7CFC7C>ПОЖЕЖУ ЗАГАШЕНО!</color>", title);
+            burnedDown ? "<color=#FF5A3C>БУДИНОК ВИГОРІВ</color>"
+            : prevented ? "<color=#7CFC7C>ПОЖЕЖУ ПОПЕРЕДЖЕНО!</color>" : "<color=#7CFC7C>ПОЖЕЖУ ЗАГАШЕНО!</color>", title);
         int m = (int)(winTime / 60f), sec = (int)(winTime % 60f);
-        string verdict = burnedDown
+        string verdict = prevented ? "Найкраща пожежа — та, що не почалася."
+            : burnedDown
             ? (extinguishedByPlayer == 0 ? "Вогонь згас сам — рятувати вже не було чого." : "Запізно — від будинку майже нічого не лишилось.")
             : savedPercent >= 80 ? "Ідеальна робота!" : savedPercent >= 50 ? "Непогано, але кухні дісталося." : "Ну... будинок стоїть.";
         GUI.Label(new Rect(0, h * 0.41f, Screen.width, h * 0.05f), $"Час: {m}:{sec:00}    Врятовано: {savedPercent}%    {verdict}", style);
